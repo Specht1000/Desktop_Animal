@@ -24,6 +24,7 @@ class Coat
 class Breed
 {
     public string Pt, En;
+    public int Height = 90;   // standing height on screen in pixels: real size, compressed so small dogs stay visible
     public float Fur;         // average fur lightness in the drawing
     public float White = 2;   // lightness from which fur counts as white (2 = no white areas)
     public float Dark;        // below this it is the second tone (0 = none)
@@ -41,7 +42,7 @@ class Breed
 
     static readonly Dictionary<string, Breed> Known = new Dictionary<string, Breed>
     {
-        { "shihtzu", new Breed { Pt = "Shih Tzu", En = "Shih Tzu", Fur = 0.48f, White = 0.76f, Coats = new[] {
+        { "shihtzu", new Breed { Height = 80, Pt = "Shih Tzu", En = "Shih Tzu", Fur = 0.48f, White = 0.76f, Coats = new[] {
             new Coat("gold_white", "Dourado e branco", "Gold & white"),
             new Coat("black_white", "Preto e branco", "Black & white") { H = 25, S = 0.08f, L = 0.17f },
             new Coat("liver_white", "Chocolate e branco", "Liver & white") { H = 18, S = 0.45f, L = 0.27f },
@@ -49,43 +50,107 @@ class Breed
             new Coat("black", "Preto", "Black") { H = 25, S = 0.08f, L = 0.20f, WhiteS = 0.05f, WhiteL = 0.34f },
             new Coat("white", "Branco", "White") { H = 36, S = 0.35f, L = 0.86f, WhiteS = 0.25f, WhiteL = 0.94f },
         } } },
-        { "pug", new Breed { Pt = "Pug", En = "Pug", Fur = 0.70f, Coats = new[] {
+        { "pug", new Breed { Height = 84, Pt = "Pug", En = "Pug", Fur = 0.70f, Coats = new[] {
             new Coat("fawn", "Abricó", "Fawn"),
             new Coat("black", "Preto", "Black") { H = 25, S = 0.07f, L = 0.19f },
             new Coat("silver", "Prata", "Silver") { H = 35, S = 0.10f, L = 0.69f },
         } } },
-        { "golden", new Breed { Pt = "Golden Retriever", En = "Golden Retriever", Fur = 0.66f, Coats = new[] {
+        { "golden", new Breed { Height = 120, Pt = "Golden Retriever", En = "Golden Retriever", Fur = 0.66f, Coats = new[] {
             new Coat("golden", "Dourado", "Golden"),
             new Coat("cream", "Creme", "Cream") { H = 37, S = 0.62f, L = 0.81f },
             new Coat("red_golden", "Dourado avermelhado", "Red golden") { H = 22, S = 0.66f, L = 0.45f },
         } } },
-        { "corgi", new Breed { Pt = "Corgi", En = "Corgi", Fur = 0.55f, White = 0.78f, Coats = new[] {
+        { "corgi", new Breed { Height = 82, Pt = "Corgi", En = "Corgi", Fur = 0.55f, White = 0.78f, Coats = new[] {
             new Coat("red_white", "Vermelho e branco", "Red & white"),
             new Coat("fawn_white", "Fulvo e branco", "Fawn & white") { H = 33, S = 0.60f, L = 0.67f },
             new Coat("sable", "Sable", "Sable") { H = 22, S = 0.52f, L = 0.34f },
             new Coat("black_white", "Preto e branco", "Black & white") { H = 25, S = 0.08f, L = 0.17f },
         } } },
-        { "husky", new Breed { Pt = "Husky Siberiano", En = "Siberian Husky", Fur = 0.33f, White = 0.74f, GrayFur = true, Coats = new[] {
+        { "husky", new Breed { Height = 118, Pt = "Husky Siberiano", En = "Siberian Husky", Fur = 0.33f, White = 0.74f, GrayFur = true, Coats = new[] {
             new Coat("black_white", "Preto e branco", "Black & white"),
             new Coat("grey_white", "Cinza e branco", "Grey & white") { H = 30, S = 0.05f, L = 0.52f },
             new Coat("red_white", "Vermelho e branco", "Red & white") { H = 22, S = 0.60f, L = 0.45f },
             new Coat("brown_white", "Marrom e branco", "Brown & white") { H = 20, S = 0.38f, L = 0.28f },
             new Coat("white", "Branco", "White") { H = 36, S = 0.25f, L = 0.90f },
         } } },
-        { "frenchbulldog", new Breed { Pt = "Buldogue Francês", En = "French Bulldog", Fur = 0.76f, Coats = new[] {
+        { "frenchbulldog", new Breed { Height = 82, Pt = "Buldogue Francês", En = "French Bulldog", Fur = 0.76f, Coats = new[] {
             new Coat("fawn", "Fulvo", "Fawn"),
             new Coat("cream", "Creme", "Cream") { H = 37, S = 0.55f, L = 0.87f },
             new Coat("black", "Preto", "Black") { H = 25, S = 0.07f, L = 0.19f },
             new Coat("blue", "Azul (cinza)", "Blue (grey)") { H = 30, S = 0.04f, L = 0.45f },
             new Coat("chocolate", "Chocolate", "Chocolate") { H = 20, S = 0.42f, L = 0.33f },
         } } },
-        { "yorkshire", new Breed { Pt = "Yorkshire", En = "Yorkshire Terrier", Fur = 0.58f, Coats = new[] {
+        { "yorkshire", new Breed { Height = 66, Pt = "Yorkshire", En = "Yorkshire Terrier", Fur = 0.58f, Coats = new[] {
             new Coat("blue_tan", "Azul e castanho", "Blue & tan"),
             new Coat("black_tan", "Preto e castanho", "Black & tan") { Saddle = 0.5f },
             new Coat("blue_gold", "Azul e dourado", "Blue & gold") { H = 40, S = 0.72f, L = 0.69f },
             new Coat("black_gold", "Preto e dourado", "Black & gold") { H = 40, S = 0.72f, L = 0.69f, Saddle = 0.5f },
         } } },
-        { "dachshund", new Breed { Pt = "Salsicha", En = "Dachshund", Fur = 0.48f, Dark = 0.33f, Coats = new[] {
+        { "englishbulldog", new Breed { Height = 90, Pt = "Buldogue Inglês", En = "English Bulldog", Fur = 0.52f, White = 0.82f, Coats = new[] {
+            new Coat("tan_white", "Castanho e branco", "Tan & white"),
+            new Coat("red_white", "Vermelho e branco", "Red & white") { H = 17, S = 0.62f, L = 0.38f },
+            new Coat("fawn_white", "Fulvo e branco", "Fawn & white") { H = 34, S = 0.55f, L = 0.68f },
+            new Coat("white", "Branco", "White") { H = 36, S = 0.30f, L = 0.88f },
+        } } },
+        { "germanshepherd", new Breed { Height = 126, Pt = "Pastor Alemão", En = "German Shepherd", Fur = 0.55f, Coats = new[] {
+            new Coat("black_tan", "Preto e castanho", "Black & tan"),
+            new Coat("black_red", "Preto e vermelho", "Black & red") { H = 18, S = 0.68f, L = 0.40f },
+            new Coat("sable", "Cinza-lobo", "Sable") { H = 30, S = 0.16f, L = 0.46f },
+            new Coat("black", "Preto", "Black") { H = 25, S = 0.06f, L = 0.19f, Saddle = 0.85f },
+        } } },
+        { "shiba", new Breed { Height = 96, Pt = "Shiba Inu", En = "Shiba Inu", Fur = 0.60f, White = 0.80f, Coats = new[] {
+            new Coat("red", "Vermelho", "Red"),
+            new Coat("black_tan", "Preto e castanho", "Black & tan") { H = 25, S = 0.08f, L = 0.18f },
+            new Coat("sesame", "Sésamo", "Sesame") { H = 20, S = 0.45f, L = 0.38f },
+            new Coat("cream", "Creme", "Cream") { H = 37, S = 0.55f, L = 0.83f },
+        } } },
+        { "pitbull", new Breed { Height = 106, Pt = "Pitbull", En = "Pit Bull", Fur = 0.38f, White = 0.78f, GrayFur = true, Coats = new[] {
+            new Coat("blue", "Azul (cinza)", "Blue (grey)"),
+            new Coat("black", "Preto", "Black") { H = 25, S = 0.05f, L = 0.17f },
+            new Coat("tan", "Caramelo", "Tan") { H = 28, S = 0.55f, L = 0.52f },
+            new Coat("chocolate", "Chocolate", "Chocolate") { H = 18, S = 0.42f, L = 0.30f },
+            new Coat("white", "Branco", "White") { H = 36, S = 0.25f, L = 0.86f },
+        } } },
+        { "beagle", new Breed { Height = 90, Pt = "Beagle", En = "Beagle", Fur = 0.55f, White = 0.80f, Coats = new[] {
+            new Coat("tricolor", "Tricolor", "Tricolor"),
+            new Coat("red_tricolor", "Tricolor avermelhado", "Red tricolor") { H = 18, S = 0.68f, L = 0.42f },
+            new Coat("light_tricolor", "Tricolor claro", "Light tricolor") { H = 36, S = 0.62f, L = 0.66f },
+        } } },
+        { "pinscher", new Breed { Height = 70, Pt = "Pinscher", En = "Miniature Pinscher", Fur = 0.65f, Coats = new[] {
+            new Coat("black_tan", "Preto e canela", "Black & tan"),
+            new Coat("black_gold", "Preto e dourado", "Black & gold") { H = 40, S = 0.7f, L = 0.7f },
+            new Coat("black_red", "Preto e vermelho", "Black & red") { H = 16, S = 0.7f, L = 0.44f },
+        } } },
+        { "chihuahua", new Breed { Height = 62, Pt = "Chihuahua", En = "Chihuahua", Fur = 0.58f, Coats = new[] {
+            new Coat("golden", "Dourado", "Golden"),
+            new Coat("cream", "Creme", "Cream") { H = 36, S = 0.6f, L = 0.8f },
+            new Coat("chocolate", "Chocolate", "Chocolate") { H = 19, S = 0.48f, L = 0.32f },
+            new Coat("black", "Preto", "Black") { H = 25, S = 0.06f, L = 0.19f },
+        } } },
+        { "chowchow", new Breed { Height = 100, Pt = "Chow Chow", En = "Chow Chow", Fur = 0.60f, Coats = new[] {
+            new Coat("red", "Vermelho", "Red"),
+            new Coat("cream", "Creme", "Cream") { H = 37, S = 0.58f, L = 0.82f },
+            new Coat("cinnamon", "Canela", "Cinnamon") { H = 20, S = 0.5f, L = 0.44f },
+            new Coat("black", "Preto", "Black") { H = 25, S = 0.05f, L = 0.2f },
+            new Coat("blue", "Azul (cinza)", "Blue (grey)") { H = 30, S = 0.05f, L = 0.46f },
+        } } },
+        { "labrador", new Breed { Height = 116, Pt = "Labrador", En = "Labrador Retriever", Fur = 0.80f, Coats = new[] {
+            new Coat("yellow", "Amarelo", "Yellow"),
+            new Coat("chocolate", "Chocolate", "Chocolate") { H = 20, S = 0.46f, L = 0.29f },
+            new Coat("black", "Preto", "Black") { H = 25, S = 0.05f, L = 0.17f },
+            new Coat("fox_red", "Vermelho", "Fox red") { H = 23, S = 0.62f, L = 0.52f },
+        } } },
+        { "rottweiler", new Breed { Height = 122, Pt = "Rottweiler", En = "Rottweiler", Fur = 0.48f, Coats = new[] {
+            new Coat("black_tan", "Preto e castanho", "Black & tan"),
+            new Coat("black_mahogany", "Preto e mogno", "Black & mahogany") { H = 15, S = 0.68f, L = 0.34f },
+        } } },
+        { "caramelo", new Breed { Height = 98, Pt = "Vira-lata Caramelo", En = "Caramel Mutt", Fur = 0.58f, Coats = new[] {
+            new Coat("caramel", "Caramelo", "Caramel"),
+            new Coat("light_caramel", "Caramelo claro", "Light caramel") { H = 34, S = 0.66f, L = 0.71f },
+            new Coat("dark_caramel", "Caramelo escuro", "Dark caramel") { H = 22, S = 0.55f, L = 0.4f },
+            new Coat("black", "Preto", "Black") { H = 25, S = 0.06f, L = 0.2f },
+        } } },
+        { "dachshund", new Breed { Height = 70, Pt = "Salsicha", En = "Dachshund", Fur = 0.48f, Dark = 0.33f, Coats = new[] {
             new Coat("chocolate_tan", "Chocolate e canela", "Chocolate & tan"),
             new Coat("black_tan", "Preto e canela", "Black & tan") { DarkH = 20, DarkS = 0.08f, DarkL = 0.11f },
             new Coat("red", "Vermelho", "Red") { H = 22, S = 0.72f, L = 0.50f, DarkH = 17, DarkS = 0.68f, DarkL = 0.36f },

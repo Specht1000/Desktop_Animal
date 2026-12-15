@@ -2,6 +2,8 @@
 
 Little dogs that live on your Windows desktop: they walk, chase the mouse, sleep and stretch. The app is available in English and Brazilian Portuguese.
 
+Full documentation: [docs/documentation.pdf](docs/documentation.pdf).
+
 ## Running it
 
 All you need is Windows with .NET Framework 4 (already included in Windows 10/11). There is nothing to install.
@@ -25,6 +27,17 @@ Double-click the tray icon (next to the clock), or right-click it and select **C
 | Siberian Husky | Black & white, Grey & white, Red & white, Brown & white, White |
 | French Bulldog | Fawn, Cream, Black, Blue (grey), Chocolate |
 | Yorkshire Terrier | Blue & tan, Black & tan, Blue & gold, Black & gold |
+| English Bulldog | Tan & white, Red & white, Fawn & white, White |
+| German Shepherd | Black & tan, Black & red, Sable, Black |
+| Shiba Inu | Red, Black & tan, Sesame, Cream |
+| Pit Bull | Blue (grey), Black, Tan, Chocolate, White |
+| Beagle | Tricolor, Red tricolor, Light tricolor |
+| Miniature Pinscher | Black & tan, Black & gold, Black & red |
+| Chihuahua | Golden, Cream, Chocolate, Black |
+| Chow Chow | Red, Cream, Cinnamon, Black, Blue (grey) |
+| Labrador Retriever | Yellow, Chocolate, Black, Fox red |
+| Rottweiler | Black & tan, Black & mahogany |
+| Caramel Mutt | Caramel, Light caramel, Dark caramel, Black |
 | Dachshund | Chocolate & tan, Black & tan, Red, Cream |
 
 Type the pet's name (up to 12 characters) and click **Put on desktop**. You can add several. Each one can be renamed or removed from the list.
@@ -44,7 +57,7 @@ To quit: right-click the tray icon → **Quit**.
 
 ## Adding a breed
 
-Put transparent PNGs in `res/`, facing right, named `<breed>_<animation>_<number>.png` (numbering starts at 0), then build again. The breed shows up in the list on its own.
+Put transparent PNGs in `res/dog/<breed>/`, facing right, named `<animation>_<number>.png` (numbering starts at 0), then build again. The breed shows up in the list on its own.
 
 Required animations: `idle`, `blink`, `sit`, `walk`, `run`, `sleep` (at least 2 frames), `stretch`, `love`, `jump`, `fall`, `land`, `drag`.
 
@@ -68,7 +81,7 @@ tools\Slicer.exe
 | `Sprites.cs` | Sprite loading and recoloring |
 | `PetStore.cs` | Saved pets |
 | `Lang.cs` | Language |
-| `res/` | Images |
+| `res/dog/<breed>/` | Sprites of each breed |
 
 ## Class diagram
 

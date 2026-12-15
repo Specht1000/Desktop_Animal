@@ -1,0 +1,234 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{graphicx,booktabs,tabularx,amsmath,float}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+\title{\textbf{Desktop Animal}\\[4pt]\large Project documentation}
+\author{Guilherme Specht}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\tableofcontents
+
+\section{Overview}
+Desktop Animal puts little dogs on the Windows desktop. They walk, run after the mouse, sleep, stretch and jump, and show their name with a heart when clicked. It is a Windows Forms program written in C\#, with no external libraries. All sprites are embedded in a single executable. The interface is available in English and Brazilian Portuguese.
+
+Source code: \url{https://github.com/Specht1000/Desktop_Animal} (MIT license).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{breeds.png}
+\caption{The nineteen breeds, in their original coat and in proportion to each other.}
+\end{figure}
+
+\section{Using the application}
+\subsection{Requirements and build}
+Windows with .NET Framework 4 (included in Windows 10 and 11). Run \texttt{build.bat}, then open \texttt{DesktopAnimal.exe}. The script uses the C\# compiler that ships with the framework (\texttt{csc.exe}, language version 5) and passes every file under \texttt{res/dog/} as an embedded resource.
+
+\subsection{Choosing pets}
+On the first run Simba (Shih Tzu) and Luke (Pug) appear along with the picker window. Later, open it from the tray icon (double-click, or right-click and \emph{Choose pet}). Pick language, breed, color and a name of up to 12 characters, then press \emph{Put on desktop}. Pets can be renamed or removed from the list. Right-click the tray icon and choose \emph{Quit} to close.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.36\textwidth]{picker.png}
+\caption{The picker window.}
+\end{figure}
+
+\subsection{Interaction}
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+Action & Reaction \\
+\midrule
+Click & Name and heart for about 3.6 s, with the affection animation \\
+Drag and release & The dog falls to the floor of the screen it is on \\
+Move the mouse nearby & The dog runs after it \\
+Move the mouse over a sleeping dog & It wakes up and stretches \\
+\bottomrule
+\end{tabularx}
+
+Dogs do not interact with each other in this version.
+
+\section{Breeds and coats}
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+Breed & Coats (the first one is the original drawing) \\
+\midrule
+Shih Tzu & Gold \& white, Black \& white, Liver \& white, Grey \& white, Black, White \\
+Pug & Fawn, Black, Silver \\
+Golden Retriever & Golden, Cream, Red golden \\
+Corgi & Red \& white, Fawn \& white, Sable, Black \& white \\
+Siberian Husky & Black \& white, Grey \& white, Red \& white, Brown \& white, White \\
+French Bulldog & Fawn, Cream, Black, Blue (grey), Chocolate \\
+English Bulldog & Tan \& white, Red \& white, Fawn \& white, White \\
+Yorkshire Terrier & Blue \& tan, Black \& tan, Blue \& gold, Black \& gold \\
+German Shepherd & Black \& tan, Black \& red, Sable, Black \\
+Shiba Inu & Red, Black \& tan, Sesame, Cream \\
+Pit Bull & Blue (grey), Black, Tan, Chocolate, White \\
+Beagle & Tricolor, Red tricolor, Light tricolor \\
+Miniature Pinscher & Black \& tan, Black \& gold, Black \& red \\
+Chihuahua & Golden, Cream, Chocolate, Black \\
+Chow Chow & Red, Cream, Cinnamon, Black, Blue (grey) \\
+Labrador Retriever & Yellow, Chocolate, Black, Fox red \\
+Rottweiler & Black \& tan, Black \& mahogany \\
+Caramel Mutt & Caramel, Light caramel, Dark caramel, Black \\
+Dachshund & Chocolate \& tan, Black \& tan, Red, Cream \\
+\bottomrule
+\end{tabularx}
+
+\section{Architecture}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  class/.style={draw, rounded corners, minimum width=2.8cm, minimum height=0.9cm, align=center, font=\small\ttfamily},
+  use/.style={-{Stealth}, thick},
+  node distance=1.5cm and 1.6cm]
+\node[class] (program) {Program};
+\node[class, below left=of program] (picker) {PickerForm};
+\node[class, below right=of program] (store) {PetStore};
+\node[class, below=3.4cm of program] (dog) {Dog};
+\node[class, below=of dog] (sprites) {Sprites};
+\node[class, right=of sprites] (breed) {Breed, Coat};
+\node[class, left=of sprites] (lang) {Lang};
+\draw[use] (program) -- (picker);
+\draw[use] (program) -- (store);
+\draw[use] (program) -- (dog);
+\draw[use] (picker) -- (store);
+\draw[use] (picker) -- (dog);
+\draw[use] (store) -- (dog);
+\draw[use] (dog) -- (sprites);
+\draw[use] (sprites) -- (breed);
+\draw[use] (picker.west) -- ++(-0.5,0) |- (lang.west);
+\end{tikzpicture}
+\caption{Main dependencies between classes. An arrow means ``uses''.}
+\end{figure}
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+File & Responsibility \\
+\midrule
+\texttt{Program.cs} & Entry point, tray icon and menu, 40 ms timer that updates every dog \\
+\texttt{Dog.cs} & One borderless window per dog: behavior, animation, drawing, mouse input \\
+\texttt{PickerForm.cs} & Window to add, rename and remove pets and to change the language \\
+\texttt{PetStore.cs} & Creates dogs and saves or restores them \\
+\texttt{Sprites.cs} & Loads embedded frames and recolors them \\
+\texttt{Coats.cs} & Breed and coat definitions \\
+\texttt{Lang.cs} & Current language and its persistence \\
+\texttt{tools/Slicer.cs} & Development tool that cuts sprite sheets into frames \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Transparent windows}
+Each dog is a layered, always-on-top tool window sized for its breed. Each breed has a standing height on screen, from 62 px (Chihuahua) to 126 px (German Shepherd), so a Golden Retriever is larger than a Pug. Every tick the frame, the name and the sleeping letters are drawn into a 32-bit bitmap, which is sent to the screen with \texttt{UpdateLayeredWindow}. This gives per-pixel transparency: clicks outside the drawing go to whatever is behind it.
+
+\subsection{Saved data}
+Both files are in \texttt{\%AppData\%\textbackslash DesktopAnimal}.
+\begin{itemize}
+\item \texttt{pets.txt}: one pet per line, \texttt{name|breed|coat}. Unknown breeds are skipped and unknown coats fall back to the original one.
+\item \texttt{lang.txt}: \texttt{pt} or \texttt{en}. Without the file, the Windows display language decides.
+\end{itemize}
+
+\section{Behavior}
+A dog is a finite state machine updated 25 times per second. When the current state ends on the floor, the next one is drawn at random.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lrl}
+\toprule
+State & Chance & Duration (ticks) \\
+\midrule
+Walk & 30\% & 80 to 229, at 2.5 px per tick \\
+Run & 10\% & 25 to 49, at 8 px per tick \\
+Idle & 15\% & 60 to 139 \\
+Blink & 8\% & 24 \\
+Sit & 12\% & 80 to 179 \\
+Sleep & 10\% & 300 to 799 \\
+Stretch & 7\% & 36, followed by Idle \\
+Jump & 8\% & 21 \\
+\bottomrule
+\end{tabular}
+\caption{Random transitions.}
+\end{table}
+
+Events override the random choice:
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  st/.style={draw, rounded corners, minimum width=2.2cm, minimum height=0.8cm, font=\small},
+  go/.style={-{Stealth}, thick},
+  lbl/.style={font=\scriptsize, fill=white, inner sep=2pt}]
+\node[st] (idle) at (0,0) {Idle / other};
+\node[st] (run) at (6,0) {Run};
+\node[st] (sleep) at (0,-2.2) {Sleep};
+\node[st] (stretch) at (6,-2.2) {Stretch};
+\node[st] (drag) at (0,-4.4) {Drag};
+\node[st] (fall) at (4,-4.4) {Fall};
+\node[st] (land) at (8,-4.4) {Land};
+\draw[go] ([yshift=3pt]idle.east) -- node[lbl, above] {cursor moves nearby} ([yshift=3pt]run.west);
+\draw[go] ([yshift=-3pt]run.west) -- node[lbl, below] {cursor stops or leaves} ([yshift=-3pt]idle.east);
+\draw[go] (sleep) -- node[lbl] {cursor moves over it} (stretch);
+\draw[go] (drag) -- node[lbl, above] {release} (fall);
+\draw[go] (fall) -- node[lbl, above] {floor} (land);
+\end{tikzpicture}
+\caption{Transitions caused by the user. Dragging can start from any state, and a click leads to Love from any state.}
+\end{figure}
+
+``Nearby'' means within 200 px of the dog but more than 45 px away. A sleeping dog wakes when the moving cursor is within 70 px. While falling, the speed grows by 1.5 px per tick. The floor is the bottom of the working area of the monitor under the dog.
+
+\section{Recoloring}
+Coats are not separate images. They are computed from the original drawing when the frames are loaded. For each pixel with hue $h$, saturation $s$ and lightness $v$:
+\begin{enumerate}
+\item A weight selects the fur. For most breeds these are warm tones (orange, beige, brown). For breeds with grey fur, such as the husky, they are the low-saturation tones. Very dark pixels (outlines, eyes) are left out. The weight changes gradually, so the drawing does not get blotchy.
+\item The target lightness keeps the shading. With $a$ the average fur lightness of the drawing and $b$ the one of the new coat:
+\[
+v' = \begin{cases}
+\min\left(1,\; v\,b/a\right) & \text{if } b<a \text{ or } v<a,\\[2pt]
+b + (v-a)\,\dfrac{1-b}{1-a} & \text{otherwise.}
+\end{cases}
+\]
+\item Breeds with white patches treat very light pixels separately. The dachshund treats its darker body as a second tone, and the Yorkshire has a factor that darkens its grey back.
+\item The new color is mixed with the original one according to the weight.
+\end{enumerate}
+Accessories with other hues, such as blue bows and red or green bandanas, stay as drawn.
+
+\section{Sprites}
+Frames are PNG files with a transparent background, facing right, in one folder per breed, named
+\begin{center}
+\texttt{res/dog/<breed>/<animation>\_<number>.png}
+\end{center}
+with numbering from 0. The twelve animations are \texttt{idle}, \texttt{blink}, \texttt{sit}, \texttt{walk}, \texttt{run}, \texttt{sleep}, \texttt{stretch}, \texttt{love}, \texttt{jump}, \texttt{fall}, \texttt{land} and \texttt{drag}. All are required, and \texttt{sleep} needs at least two frames. A breed with a complete set in its folder shows up in the picker without code changes.
+
+\subsection{Cutting a sheet}
+\texttt{tools/Slicer.cs} reads a sheet of 8 columns, usually by 6 rows (uneven rows can be given by their limits). It removes the faint halo, groups touching pixels, assigns each group to the cell that holds its center, puts the paws on a common floor line and chooses a frame size for the breed. Drawings that reach the right edge of the sheet are skipped. From the project root:
+\begin{verbatim}
+C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe ^
+    /out:tools\Slicer.exe tools\Slicer.cs
+tools\Slicer.exe
+\end{verbatim}
+
+\subsection{Adding a breed}
+\begin{enumerate}
+\item Save the sheet as \texttt{tools/sheets/<breed>.png}.
+\item Add a call to \texttt{Slice} in the slicer, telling which cells form each animation.
+\item Run the slicer.
+\item Add the breed name and coats to \texttt{Coats.cs} (optional: without it, only the original color is offered).
+\item Run \texttt{build.bat}.
+\end{enumerate}
+
+\section{Known limitations}
+\begin{itemize}
+\item Windows only.
+\item The English bulldog has no sitting pose and lies down instead.
+\item Most sheets have no standing frame with closed eyes, so those breeds do not blink.
+\item German Shepherd, Shiba Inu and Pit Bull have no sitting or rolling poses: they lie down instead of sitting, and hop or bow when clicked.
+\item There are no automated tests.
+\end{itemize}
+\end{document}

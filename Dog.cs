@@ -11,13 +11,15 @@ enum State { Idle, Blink, Sit, Walk, Run, Sleep, Stretch, Love, Jump, Fall, Land
 
 class Dog : Form
 {
-    const int SpriteW = 132, SpriteH = 104, Top_ = 34;
-    const int WinW = SpriteW + 40, WinH = SpriteH + Top_;
+    const int Top_ = 34; // room above the drawing for the name
     const int Forever = 999999;
 
     public static List<Dog> All = new List<Dog>();
     static readonly Random Rng = new Random();
     static readonly Font NameFont = new Font("Segoe UI", 11, FontStyle.Bold);
+
+    // on-screen size of a frame, the dog's standing height and the empty space above its head
+    readonly int spriteW, spriteH, dogH, headY, WinW, WinH;
 
     public string PetName;
     public readonly string Breed, CoatId;
@@ -41,6 +43,16 @@ class Dog : Form
         this.nameColor = nameColor;
         foreach (var n in new[] { "idle", "blink", "sit", "walk", "run", "sleep", "stretch", "love", "jump", "fall", "land", "drag" })
             frames[n] = Sprites.Load(breed, n, coatId);
+
+        var standing = frames["idle"][0];
+        int top = OpaqueRow(standing, 0, 1), bottom = OpaqueRow(standing, standing.Height - 1, -1);
+        dogH = global::Breed.Get(breed).Height;
+        float scale = dogH / (float)(bottom - top + 1);
+        spriteW = (int)Math.Round(standing.Width * scale);
+        spriteH = (int)Math.Round(standing.Height * scale);
+        headY = (int)(top * scale);
+        WinW = Math.Max(spriteW, 132) + 40; // 132: a 12-letter name must fit
+        WinH = spriteH + Top_;
 
         FormBorderStyle = FormBorderStyle.None;
         ShowInTaskbar = false;
@@ -90,6 +102,15 @@ class Dog : Form
             }
         };
         All.Add(this);
+    }
+
+    // first row with something drawn, scanning from "start" in the direction of "step"
+    static int OpaqueRow(Bitmap b, int start, int step)
+    {
+        for (int row = start; row >= 0 && row < b.Height; row += step)
+            for (int col = 0; col < b.Width; col++)
+                if (b.GetPixel(col, row).A > 128) return row;
+        return start;
     }
 
     // Alt+F4 must not close a dog; use the picker to remove it
@@ -155,7 +176,7 @@ class Dog : Form
         else
         {
             y = floor;
-            float dx = cursor.X - (x + WinW / 2), dy = cursor.Y - (y + Top_ + SpriteH / 2);
+            float dx = cursor.X - (x + WinW / 2), dy = cursor.Y - (y + WinH - dogH / 2);
             double dist = Math.Sqrt(dx * dx + dy * dy);
             bool near = dist < 200;
             if (state != State.Love && state != State.Land)
@@ -263,7 +284,7 @@ class Dog : Form
                     g.TranslateTransform(WinW, 0);
                     g.ScaleTransform(-1, 1);
                 }
-                g.DrawImage(current, (WinW - SpriteW) / 2, Top_, SpriteW, SpriteH);
+                g.DrawImage(current, (WinW - spriteW) / 2, Top_, spriteW, spriteH);
                 g.Restore(saved);
             }
             Present(bmp);
@@ -277,11 +298,11 @@ class Dog : Form
         float tx = (WinW - size.Width - 18) / 2;
         using (var path = new GraphicsPath())
         {
-            path.AddString(PetName, NameFont.FontFamily, (int)FontStyle.Bold, 15, new PointF(tx, 4), StringFormat.GenericDefault);
+            path.AddString(PetName, NameFont.FontFamily, (int)FontStyle.Bold, 15, new PointF(tx, headY + 4), StringFormat.GenericDefault);
             using (var p = new Pen(Color.FromArgb(230, 30, 30, 40), 3.5f) { LineJoin = LineJoin.Round }) g.DrawPath(p, path);
             using (var b = new SolidBrush(nameColor)) g.FillPath(b, path);
         }
-        float hx = tx + size.Width + 2, hy = 8;
+        float hx = tx + size.Width + 2, hy = headY + 8;
         using (var heart = new GraphicsPath())
         {
             heart.AddBezier(hx + 7, hy + 4, hx + 7, hy - 2, hx, hy - 2, hx, hy + 4);
@@ -302,7 +323,7 @@ class Dog : Form
             using (var b = new SolidBrush(Color.FromArgb(230, 245, 245, 255)))
             {
                 float zx = facingLeft ? 20 - z * 8 : WinW - 40 + z * 8;
-                g.DrawString("z", font, b, zx, Top_ + 18 - z * 12);
+                g.DrawString("z", font, b, zx, headY + Top_ + 18 - z * 12);
             }
         }
     }

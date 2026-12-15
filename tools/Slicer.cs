@@ -1,4 +1,4 @@
-// Cuts the sheets in tools/sheets (8 columns x 6 rows) into the frames in res/. Run from the project root:
+// Cuts the sheets in tools/sheets (8 columns, usually 6 rows) into the frames in res/dog/<breed>/. Run from the project root:
 //   csc /out:tools\Slicer.exe tools\Slicer.cs && tools\Slicer.exe
 using System;
 using System.Collections.Generic;
@@ -39,28 +39,106 @@ static class Slicer
         Slice("frenchbulldog", shared, new[] { 0, 0, 0 }, new[] { 51, 52, 51, 52, 51, 52, 51, 52 }, new[] { 53, 54, 55, 56, 57 });
         Slice("dachshund", shared, new[] { 0, 2, 0 }, new[] { 51, 52, 51, 52, 51, 52, 51, 52 }, new[] { 54, 55, 56, 57 });
 
-        // this sheet has one pose per column (0-1 stride, 2-3 lying, 4 hop, 6-7 standing) and no sitting or wink
-        var yorkshire = new Dictionary<string, int[]>
+        // rows: 0 standing/walking, 1 running, 2 lying down, 3 sleeping, 4 jumping, 5 eyes closed and rearing; no sitting pose
+        var english = new Dictionary<string, int[]>
         {
-            { "idle", new[] { 6, 6, 16, 16 } },
-            { "walk", new[] { 0, 10, 20, 30, 40, 50 } },
-            { "run", new[] { 1, 4, 11, 14, 31, 41 } },
-            { "sit", new[] { 7 } },
-            { "sleep", new[] { 2, 12, 22, 32, 3, 13 } },
-            { "jump", new[] { 4, 44, 54, 44, 6 } },
-            { "fall", new[] { 44, 54 } },
-            { "land", new[] { 2, 6 } },
-            { "drag", new[] { 44, 54 } },
+            { "idle", new[] { 0, 1, 6, 0, 1, 6 } },
+            { "walk", new[] { 0, 2, 3, 4, 5, 6 } },
+            { "run", new[] { 10, 11, 12, 13, 14, 15, 16 } },
+            { "sit", new[] { 20, 21, 22, 23, 24 } },
+            { "sleep", new[] { 30, 31, 32, 33, 34, 35, 36 } },
+            { "jump", new[] { 40, 41, 43, 44, 45, 46 } },
+            { "fall", new[] { 43, 44 } },
+            { "land", new[] { 40, 46 } },
+            { "drag", new[] { 54, 55 } },
         };
-        Slice("yorkshire", yorkshire, new[] { 6, 6, 6 }, new[] { 44, 6, 54, 6, 44, 6, 54, 6 }, new[] { 2, 3, 13, 6 }, 1.2f); // bigger frame = smaller dog on screen
+        Slice("englishbulldog", english, new[] { 0, 51, 0 }, new[] { 53, 54, 55, 56, 55, 54, 55, 56 }, new[] { 22, 21, 52, 0 });
+
+        // these three have no sitting pose (they lie down) and no rolling (they hop or bow)
+        var shepherd = new Dictionary<string, int[]>
+        {
+            { "idle", new[] { 20, 21, 22, 23, 24, 25, 26 } },
+            { "walk", new[] { 0, 1, 2, 3, 4, 5, 6 } },
+            { "run", new[] { 10, 11, 12, 13, 14, 15, 16 } },
+            { "sit", new[] { 50, 53, 54, 55, 56 } },
+            { "sleep", new[] { 33, 34, 35, 36 } },
+            { "jump", new[] { 40, 41, 42, 43, 44, 45, 46 } },
+            { "fall", new[] { 43, 44 } },
+            { "land", new[] { 45, 46 } },
+            { "drag", new[] { 42, 43 } },
+        };
+        Slice("germanshepherd", shepherd, new[] { 20, 20, 20 }, new[] { 41, 42, 46, 41, 42, 46 }, new[] { 31, 32, 31, 50 });
+        var shiba = new Dictionary<string, int[]>
+        {
+            { "idle", new[] { 20, 21, 22, 23, 24, 25, 26 } },
+            { "walk", new[] { 0, 1, 2, 3, 4, 5, 6 } },
+            { "run", new[] { 10, 11, 12, 13, 14, 15, 16 } },
+            { "sit", new[] { 31, 32, 33, 34 } },
+            { "sleep", new[] { 34, 35, 36 } },
+            { "jump", new[] { 40, 41, 42, 43, 44, 45, 46 } },
+            { "fall", new[] { 43, 44 } },
+            { "land", new[] { 41, 46 } },
+            { "drag", new[] { 43, 44 } },
+        };
+        Slice("shiba", shiba, new[] { 20, 20, 20 }, new[] { 53, 54, 55, 54, 53, 54, 55, 54 }, new[] { 53, 54, 55, 56, 52 });
+        var pitbull = new Dictionary<string, int[]>
+        {
+            { "idle", new[] { 0, 6, 0, 6 } },
+            { "walk", new[] { 0, 1, 2, 3, 4, 5, 6 } },
+            { "run", new[] { 10, 11, 12, 13, 14, 15, 16 } },
+            { "sit", new[] { 20, 21, 22, 23, 24 } },
+            { "sleep", new[] { 32, 33, 34, 35, 36 } },
+            { "jump", new[] { 40, 41, 42, 43, 44, 45, 46 } },
+            { "fall", new[] { 43, 44 } },
+            { "land", new[] { 46, 0 } },
+            { "drag", new[] { 53, 54 } },
+        };
+        Slice("pitbull", pitbull, new[] { 0, 0, 0 }, new[] { 52, 53, 54, 53, 52, 53, 54, 53 }, new[] { 22, 21, 51, 0 });
+
+        // these sheets share one layout: 0 walking, 1 running, 2 sitting and lying, 3 sleeping, 4 jumping, 5 rearing
+        var puppy = new Dictionary<string, int[]>
+        {
+            { "idle", new[] { 0, 6, 7, 0, 6, 7 } },
+            { "walk", new[] { 0, 1, 2, 3, 4, 5 } },
+            { "run", new[] { 10, 11, 12, 13, 14, 15, 16, 17 } },
+            { "sit", new[] { 20, 21, 22 } },
+            { "sleep", new[] { 35, 36, 37 } },
+            { "jump", new[] { 40, 41, 42, 43, 44, 45, 46 } },
+            { "fall", new[] { 43, 44 } },
+            { "land", new[] { 46, 40 } },
+            { "drag", new[] { 53, 54 } },
+        };
+        int[] hop = { 52, 53, 54, 55, 54, 53, 54, 55 }, getUp = { 24, 23, 22, 0 }, noWink = { 0, 0, 0 };
+        foreach (var breed in new[] { "beagle", "chowchow", "labrador", "chihuahua", "rottweiler" })
+            Slice(breed, puppy, noWink, hop, getUp);
+        Slice("pinscher", puppy, new[] { 0, 56, 0 }, hop, getUp);
+        Slice("yorkshire", puppy, new[] { 0, 50, 0 }, hop, getUp);
+
+        // 7 uneven rows, so the row limits are given: walking, running, lying down, sleeping, getting up, running, walking
+        var caramel = new Dictionary<string, int[]>
+        {
+            { "idle", new[] { 0, 6, 7, 0, 6, 7 } },
+            { "walk", new[] { 0, 1, 2, 3, 4, 5, 6 } },
+            { "run", new[] { 10, 11, 12, 13, 14, 15, 16 } },
+            { "sit", new[] { 20, 21, 22 } },
+            { "sleep", new[] { 30, 31, 32, 33 } },
+            { "jump", new[] { 10, 11, 12, 13, 14, 15, 0 } },
+            { "fall", new[] { 13, 14 } },
+            { "land", new[] { 17, 0 } },
+            { "drag", new[] { 11, 12 } },
+        };
+        Slice("caramelo", caramel, noWink, new[] { 50, 51, 55, 56, 50, 51, 55, 56 }, new[] { 41, 42, 43, 44, 45 },
+            new[] { 180, 360, 555, 685, 818, 955 });
     }
 
-    static void Slice(string breed, Dictionary<string, int[]> shared, int[] blink, int[] love, int[] stretch, float room = 1)
+    static void Slice(string breed, Dictionary<string, int[]> shared, int[] blink, int[] love, int[] stretch, int[] rowLimits = null)
     {
-        foreach (var old in Directory.GetFiles("res", breed + "_*.png")) File.Delete(old);
+        var folder = "res/dog/" + breed;
+        Directory.CreateDirectory(folder);
+        foreach (var old in Directory.GetFiles(folder, "*.png")) File.Delete(old);
         int w, h;
         var px = Read("tools/sheets/" + breed + ".png", out w, out h);
-        var cells = Split(px, w, h);
+        var cells = Split(px, w, h, rowLimits);
         var anims = new Dictionary<string, int[]>(shared) { { "blink", blink }, { "love", love }, { "stretch", stretch } };
 
         // smallest frame (same ratio as the 132x104 on screen) that holds every drawing, so the dog shows as large as possible
@@ -77,7 +155,6 @@ static class Slicer
                     frameW = Math.Max(frameW, Math.Max(2 * half + 4, (height * 132 + 103) / 104));
                 }
             }
-        frameW = (int)(frameW * room);
         int frameH = frameW * 104 / 132;
 
         foreach (var a in anims)
@@ -90,7 +167,7 @@ static class Slicer
                 if (cell.Exists(p => p.X1 == w - 1)) continue;
                 // sleeping: only the dog, without the drawn "zzz" (the app draws its own)
                 var size = new Size(frameW, frameH);
-                Save(px, w, cell, c / 10 == 4, size, "res/" + breed + "_" + a.Key + "_" + saved++ + ".png");
+                Save(px, w, cell, c / 10 == 4, size, folder + "/" + a.Key + "_" + saved++ + ".png");
             }
         }
     }
@@ -113,10 +190,11 @@ static class Slicer
     }
 
     // groups touching pixels and gives each group to the cell that holds its center
-    static List<Part>[,] Split(int[] px, int w, int h)
+    static List<Part>[,] Split(int[] px, int w, int h, int[] rowLimits)
     {
-        var cells = new List<Part>[Rows, Cols];
-        for (int r = 0; r < Rows; r++)
+        int rows = rowLimits == null ? Rows : rowLimits.Length + 1;
+        var cells = new List<Part>[rows, Cols];
+        for (int r = 0; r < rows; r++)
             for (int c = 0; c < Cols; c++) cells[r, c] = new List<Part>();
         var seen = new bool[px.Length];
         var stack = new Stack<int>();
@@ -144,7 +222,8 @@ static class Slicer
                     }
             }
             if (part.Pixels.Count < 12) continue; // specks
-            int col = (part.X0 + part.X1) / 2 * Cols / w, row = (part.Y0 + part.Y1) / 2 * Rows / h;
+            int col = (part.X0 + part.X1) / 2 * Cols / w, middle = (part.Y0 + part.Y1) / 2;
+            int row = rowLimits == null ? middle * Rows / h : Array.FindAll(rowLimits, limit => limit < middle).Length;
             cells[row, col].Add(part);
         }
         return cells;
