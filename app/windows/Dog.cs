@@ -72,6 +72,13 @@ class Dog : Form
         base.OnFormClosing(e);
     }
 
+    // shows the new name right away, not only on the next click
+    public void Rename(string name)
+    {
+        PetName = name;
+        brain.NameTicks = 90;
+    }
+
     public void Remove()
     {
         All.Remove(this);

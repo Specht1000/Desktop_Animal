@@ -64,7 +64,10 @@ class PickerForm : Form
         };
         breedBox.SelectedIndexChanged += (s, e) =>
         {
-            if (!filling) FillCoats(0);
+            if (filling) return;
+            petList.ClearSelected(); // choosing a breed means a new pet
+            AcceptButton = addButton;
+            FillCoats(0);
         };
         coatBox.SelectedIndexChanged += (s, e) =>
         {
@@ -72,7 +75,9 @@ class PickerForm : Form
         };
         petList.SelectedIndexChanged += (s, e) =>
         {
-            if (petList.SelectedIndex >= 0) nameBox.Text = Dog.All[petList.SelectedIndex].PetName;
+            if (petList.SelectedIndex < 0) return;
+            nameBox.Text = Dog.All[petList.SelectedIndex].PetName;
+            AcceptButton = renameButton; // Enter renames the selected pet instead of adding another
         };
         addButton.Click += (s, e) => AddPet();
         renameButton.Click += (s, e) =>
@@ -80,9 +85,10 @@ class PickerForm : Form
             int i = petList.SelectedIndex;
             var name = TypedName();
             if (i < 0 || name.Length == 0) return;
-            Dog.All[i].PetName = name;
+            Dog.All[i].Rename(name);
             PetStore.Save();
             RefreshList();
+            petList.SelectedIndex = i;
         };
         removeButton.Click += (s, e) =>
         {
@@ -178,6 +184,7 @@ class PickerForm : Form
     void RefreshList()
     {
         petList.Items.Clear();
+        AcceptButton = addButton;
         foreach (var d in Dog.All)
         {
             var b = Breed.Get(d.Breed);

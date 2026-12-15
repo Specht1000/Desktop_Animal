@@ -1,5 +1,6 @@
 using System;
 using System.Drawing;
+using System.Threading;
 using System.Windows.Forms;
 
 static class Program
@@ -16,7 +17,15 @@ static class Program
     [STAThread]
     static void Main()
     {
+        // two copies would fight over pets.txt: removing a pet in one would leave it alive in the other
+        bool first;
+        var onlyOne = new Mutex(true, "DesktopAnimal", out first);
         Application.EnableVisualStyles();
+        if (!first)
+        {
+            MessageBox.Show(Lang.T("O Desktop Animal já está aberto (ícone perto do relógio).", "Desktop Animal is already running (icon next to the clock)."), "Desktop Animal");
+            return;
+        }
         bool hasSavedPets = PetStore.Load();
 
         var tray = new NotifyIcon { Text = "Desktop Animal", Visible = true };
@@ -36,7 +45,7 @@ static class Program
         tray.ContextMenu = menu;
         tray.DoubleClick += (o, e) => OpenPicker();
 
-        var timer = new Timer { Interval = 40 };
+        var timer = new System.Windows.Forms.Timer { Interval = 40 };
         timer.Tick += (o, e) =>
         {
             foreach (var d in Dog.All) d.Tick();
@@ -45,5 +54,6 @@ static class Program
 
         if (!hasSavedPets) OpenPicker();
         Application.Run();
+        GC.KeepAlive(onlyOne);
     }
 }

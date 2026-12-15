@@ -114,6 +114,14 @@ class DogWindow : Window
         base.OnClosing(e);
     }
 
+    // shows the new name right away, not only on the next click
+    public void Rename(string name)
+    {
+        PetName = name;
+        Title = name;
+        Brain.NameTicks = 90;
+    }
+
     public void Remove()
     {
         All.Remove(this);

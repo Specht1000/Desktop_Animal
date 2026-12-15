@@ -16,6 +16,13 @@ static class Program
         // --smoke <folder>: put every breed on screen, run every state, save pictures and quit (used by CI)
         int i = Array.IndexOf(args, "--smoke");
         if (i >= 0) App.SmokeFolder = i + 1 < args.Length ? args[i + 1] : ".";
+        // two copies would fight over pets.txt
+        using var onlyOne = new System.Threading.Mutex(true, "DesktopAnimal", out bool first);
+        if (!first && App.SmokeFolder == null)
+        {
+            Console.WriteLine("Desktop Animal is already running.");
+            return 0;
+        }
         return AppBuilder.Configure<App>().UsePlatformDetect().WithInterFont().LogToTrace()
             .StartWithClassicDesktopLifetime(args);
     }

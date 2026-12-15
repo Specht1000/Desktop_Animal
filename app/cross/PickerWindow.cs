@@ -56,11 +56,20 @@ class PickerWindow : Window
             Lang.Choose(language.SelectedIndex == 1);
             Translate();
         };
-        breedBox.SelectionChanged += (s, e) => { if (!filling) FillCoats(); };
+        breedBox.SelectionChanged += (s, e) =>
+        {
+            if (filling) return;
+            petList.SelectedIndex = -1; // choosing a breed means a new pet
+            FillCoats();
+        };
         coatBox.SelectionChanged += (s, e) => { if (!filling) UpdatePreview(); };
         petList.SelectionChanged += (s, e) =>
         {
-            if (petList.SelectedIndex >= 0) nameBox.Text = DogWindow.All[petList.SelectedIndex].PetName;
+            // Enter renames the selected pet instead of adding another
+            bool selected = petList.SelectedIndex >= 0;
+            addButton.IsDefault = !selected;
+            renameButton.IsDefault = selected;
+            if (selected) nameBox.Text = DogWindow.All[petList.SelectedIndex].PetName;
         };
         addButton.IsDefault = true;
         addButton.Click += (s, e) =>
@@ -77,9 +86,10 @@ class PickerWindow : Window
             int i = petList.SelectedIndex;
             var name = PetFile.CleanName(nameBox.Text);
             if (i < 0 || name.Length == 0) return;
-            DogWindow.All[i].PetName = name;
+            DogWindow.All[i].Rename(name);
             App.Save();
             RefreshList();
+            petList.SelectedIndex = i;
         };
         removeButton.Click += (s, e) =>
         {
