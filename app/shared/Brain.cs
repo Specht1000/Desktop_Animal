@@ -23,6 +23,7 @@ class Brain
     public float X, Y;
     public bool FacingLeft;
     public Toy Target; // a toy to run to, set by the window
+    public int FoodIn, WaterIn; // ticks until it feels like eating / drinking (0 = now)
     public float Energy = 1, Sleepiness = 1; // breed tilt of what it does when left alone (Breed.Energy / Breed.Sleepiness)
 
     readonly Func<string, int> frameCount;
@@ -30,6 +31,8 @@ class Brain
     int frame, duration, stillTicks, lastCursorX, lastCursorY;
     int dragX, dragY, pressX, pressY;
     float fallSpeed;
+    Toy bowl;          // the bowl it is walking to
+    int visitTicks, meal; // meal: ticks left of the one it is having
     bool pressed, dragging;
 
     // frameW/H: size of the drawing; top/bottom: first and last row with something drawn in idle_0
@@ -45,6 +48,10 @@ class Brain
         WinW = Math.Max(SpriteW, 132) + 40; // 132: a 12-letter name must fit
         Top = NameBand + hatHeight;
         WinH = SpriteH + Top;
+        // not all dogs get hungry at the same moment
+        int jitter = System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this) & 511;
+        FoodIn = 500 + jitter;
+        WaterIn = 300 + jitter;
     }
 
     public bool ShowZzz { get { return State == State.Sleep && frame >= frameCount("sleep") - 1; } }
@@ -119,6 +126,9 @@ class Brain
     {
         Ticks++;
         if (NameTicks > 0) NameTicks--;
+        if (FoodIn > 0) FoodIn--;
+        if (WaterIn > 0) WaterIn--;
+        if (meal > 0) meal--;
         float floor = areaBottom - WinH;
         bool cursorMoved = cursorX != lastCursorX || cursorY != lastCursorY;
         lastCursorX = cursorX;
@@ -150,6 +160,7 @@ class Brain
             if (State != State.Love && State != State.Land)
             {
                 if (Target != null && Target.Alive) Chase(areaBottom);
+                else if (State != State.Sleep && GoToBowl(areaLeft, areaRight, areaBottom)) { }
                 else if (State == State.Sleep)
                 {
                     if (dist < 70 && cursorMoved) SetState(State.Stretch, 36);
@@ -171,6 +182,42 @@ class Brain
             if (Ticks > duration) PickNext();
         }
         Animate();
+    }
+
+    // a hungry or thirsty dog walks to a bowl that has something left and sits there while it takes one serving.
+    // true while it is on its way. There is no eating drawing yet (see ROADMAP), so it sits.
+    bool GoToBowl(int areaLeft, int areaRight, int areaBottom)
+    {
+        if (meal > 0) return false; // finish this one first
+        if (bowl == null || !bowl.Alive || bowl.Level == 0)
+        {
+            float cx = X + WinW / 2;
+            bowl = null;
+            if (WaterIn <= 0) bowl = Toy.NearestBowl(cx, areaBottom, ToyKind.WaterBowl, areaLeft + WinW / 2, areaRight - WinW / 2);
+            if (bowl == null && FoodIn <= 0) bowl = Toy.NearestBowl(cx, areaBottom, ToyKind.FoodBowl, areaLeft + WinW / 2, areaRight - WinW / 2);
+            visitTicks = 0;
+            if (bowl == null) return false;
+        }
+        bool water = bowl.Kind == ToyKind.WaterBowl;
+        if (++visitTicks > 25 * 25) // cannot get there: ask again in half a minute
+        {
+            if (water) WaterIn = 750; else FoodIn = 750;
+            bowl = null;
+            return false;
+        }
+        float toBowl = bowl.X - (X + WinW / 2);
+        if (Math.Abs(toBowl) < 24)
+        {
+            bowl.Level--;
+            if (water) WaterIn = 1500 + rng.Next(1500); else FoodIn = 2250 + rng.Next(2250); // 1 to 2 minutes, 1.5 to 3 minutes
+            bowl = null;
+            SetState(State.Sit, 100);
+            meal = 100;
+            return true;
+        }
+        FacingLeft = toBowl < 0;
+        if (State != State.Walk) SetState(State.Walk, Forever);
+        return true;
     }
 
     // runs to the toy and takes it: a treat gives a heart, a ball a jump

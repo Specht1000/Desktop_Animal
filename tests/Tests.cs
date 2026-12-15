@@ -135,6 +135,7 @@ public class PetFileTests
     }
 }
 
+[Collection("toys")]
 public class BrainTests
 {
     const int Left = 0, Right = 1000, Bottom = 800;
@@ -439,6 +440,7 @@ public class AccessoryTests
     }
 }
 
+[Collection("toys")]
 public class ToyTests
 {
     const int Left = 0, Right = 1000, Floor = 800;
@@ -515,6 +517,81 @@ public class ToyTests
     }
 }
 
+[Collection("toys")]
+public class BowlTests
+{
+    const int Floor = 800;
+
+    static Brain Dog() => new Brain(100, 100, 0, 99, 100, a => 4, new Random(3));
+
+    [Fact]
+    public void ABowlStaysFullOfServingsAndIsNotATreat()
+    {
+        Toy.All.Clear();
+        var bowl = Toy.Drop(ToyKind.FoodBowl, 0, 1000, 0);
+        Assert.Equal(Toy.BowlServings, bowl.Level);
+        for (int i = 0; i < 3000; i++) bowl.Tick(0, 1000, Floor);
+        Assert.True(bowl.Alive);
+        Assert.Equal(Floor - bowl.Radius, bowl.Y);
+        Assert.Null(Toy.Nearest(bowl.X, Floor)); // dogs do not chase a bowl
+        Toy.All.Clear();
+    }
+
+    [Fact]
+    public void FillingAgainRefillsInsteadOfAddingAnother()
+    {
+        Toy.All.Clear();
+        var bowl = Toy.Drop(ToyKind.WaterBowl, 0, 1000, 0);
+        bowl.Level = 1;
+        Assert.True(Toy.Refill(ToyKind.WaterBowl));
+        Assert.Equal(Toy.BowlServings, bowl.Level);
+        Assert.False(Toy.Refill(ToyKind.FoodBowl));
+        Toy.PutBowlsAway();
+        Assert.False(bowl.Alive);
+        Toy.All.Clear();
+    }
+
+    [Fact]
+    public void BowlsLookDifferentAsTheyEmpty()
+    {
+        var bowl = new Toy(ToyKind.FoodBowl, 0, 0, 0);
+        var arts = new System.Collections.Generic.HashSet<Pixmap>();
+        for (int level = 0; level <= Toy.BowlServings; level++) { bowl.Level = level; arts.Add(bowl.Art); }
+        Assert.Equal(4, arts.Count);
+    }
+
+    [Fact]
+    public void AHungryDogWalksToTheFoodBowlAndTakesOneServing()
+    {
+        Toy.All.Clear();
+        var bowl = new Toy(ToyKind.FoodBowl, 700, Floor - 9, 0);
+        Toy.All.Add(bowl);
+        var dog = Dog();
+        dog.FoodIn = 0;
+        dog.WaterIn = 99999;
+        for (int i = 0; i < 4000 && bowl.Level == Toy.BowlServings; i++) dog.Tick(0, 0, 0, 1000, Floor);
+        Assert.Equal(Toy.BowlServings - 1, bowl.Level);
+        Assert.True(dog.FoodIn > 2000); // full for a while
+        for (int i = 0; i < 400; i++) dog.Tick(0, 0, 0, 1000, Floor);
+        Assert.Equal(Toy.BowlServings - 1, bowl.Level); // not hungry again yet
+        Toy.All.Clear();
+    }
+
+    [Fact]
+    public void ADogIgnoresABowlItCannotReach()
+    {
+        Toy.All.Clear();
+        var bowl = new Toy(ToyKind.WaterBowl, 700, Floor - 1500, 0); // on a screen far above
+        Toy.All.Add(bowl);
+        var dog = Dog();
+        dog.WaterIn = 0;
+        for (int i = 0; i < 2000; i++) dog.Tick(0, 0, 0, 1000, Floor);
+        Assert.Equal(Toy.BowlServings, bowl.Level);
+        Toy.All.Clear();
+    }
+}
+
+[Collection("toys")]
 public class BreedBehaviorTests
 {
     static (int Sleep, int Move) Count(Breed breed)
@@ -590,6 +667,7 @@ public class ScreenSpanTests
     }
 }
 
+[Collection("toys")]
 public class ChaseTests
 {
     const int Left = 0, Right = 1000, Bottom = 800;

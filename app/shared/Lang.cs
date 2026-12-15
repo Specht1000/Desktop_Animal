@@ -39,6 +39,9 @@ static class Lang
         { "Update selected", new[] { "Actualizar seleccionado", "Mettre à jour la sélection", "Auswahl aktualisieren", "Aggiorna selezione" } },
         { "Remove selected", new[] { "Quitar seleccionado", "Retirer la sélection", "Auswahl entfernen", "Rimuovi selezione" } },
         { "Pet limit reached ({0})", new[] { "Límite de mascotas alcanzado ({0})", "Limite d'animaux atteinte ({0})", "Tierlimit erreicht ({0})", "Limite di animali raggiunto ({0})" } },
+        { "Fill the food bowl", new[] { "Llenar el plato de comida", "Remplir la gamelle de nourriture", "Futternapf füllen", "Riempi la ciotola del cibo" } },
+        { "Fill the water bowl", new[] { "Llenar el plato de agua", "Remplir la gamelle d'eau", "Wassernapf füllen", "Riempi la ciotola dell'acqua" } },
+        { "Put the bowls away", new[] { "Guardar los platos", "Ranger les gamelles", "Näpfe wegräumen", "Metti via le ciotole" } },
         // installer
         { "Remove Desktop Animal?", new[] { "¿Quitar Desktop Animal?", "Supprimer Desktop Animal ?", "Desktop Animal entfernen?", "Rimuovere Desktop Animal?" } },
         { "Desktop Animal was removed. Your pets were kept.", new[] { "Desktop Animal se quitó. Tus mascotas se conservaron.", "Desktop Animal a été supprimé. Vos animaux ont été conservés.", "Desktop Animal wurde entfernt. Deine Tiere bleiben erhalten.", "Desktop Animal è stato rimosso. I tuoi animali sono stati conservati." } },

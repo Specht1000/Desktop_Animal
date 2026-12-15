@@ -34,6 +34,9 @@ static class Program
         var choose = menu.MenuItems.Add("", (o, e) => OpenPicker());
         var treat = menu.MenuItems.Add("", (o, e) => ToyForm.Drop(ToyKind.Treat));
         var ball = menu.MenuItems.Add("", (o, e) => ToyForm.Drop(ToyKind.Ball));
+        var food = menu.MenuItems.Add("", (o, e) => ToyForm.Drop(ToyKind.FoodBowl));
+        var water = menu.MenuItems.Add("", (o, e) => ToyForm.Drop(ToyKind.WaterBowl));
+        var away = menu.MenuItems.Add("", (o, e) => Toy.PutBowlsAway());
         var quit = menu.MenuItems.Add("", (o, e) =>
         {
             tray.Visible = false;
@@ -44,6 +47,9 @@ static class Program
             choose.Text = Lang.T("Escolher pet...", "Choose pet...");
             treat.Text = Lang.T("Dar um petisco", "Give a treat");
             ball.Text = Lang.T("Jogar uma bolinha", "Throw a ball");
+            food.Text = Lang.T("Encher a tigela de comida", "Fill the food bowl");
+            water.Text = Lang.T("Encher a tigela de água", "Fill the water bowl");
+            away.Text = Lang.T("Guardar as tigelas", "Put the bowls away");
             quit.Text = Lang.T("Sair", "Quit");
         };
         tray.ContextMenu = menu;

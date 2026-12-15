@@ -113,21 +113,33 @@ class App : Application
         var choose = new NativeMenuItem(Lang.T("Escolher pet...", "Choose pet..."));
         var treat = new NativeMenuItem(Lang.T("Dar um petisco", "Give a treat"));
         var ball = new NativeMenuItem(Lang.T("Jogar uma bolinha", "Throw a ball"));
+        var food = new NativeMenuItem(Lang.T("Encher a tigela de comida", "Fill the food bowl"));
+        var water = new NativeMenuItem(Lang.T("Encher a tigela de água", "Fill the water bowl"));
+        var away = new NativeMenuItem(Lang.T("Guardar as tigelas", "Put the bowls away"));
         var quit = new NativeMenuItem(Lang.T("Sair", "Quit"));
         choose.Click += (s, e) => OpenPicker();
         treat.Click += (s, e) => ToyWindow.Drop(ToyKind.Treat);
         ball.Click += (s, e) => ToyWindow.Drop(ToyKind.Ball);
+        food.Click += (s, e) => ToyWindow.Drop(ToyKind.FoodBowl);
+        water.Click += (s, e) => ToyWindow.Drop(ToyKind.WaterBowl);
+        away.Click += (s, e) => Toy.PutBowlsAway();
         quit.Click += (s, e) => desktop.Shutdown();
         var menu = new NativeMenu();
         menu.Items.Add(choose);
         menu.Items.Add(treat);
         menu.Items.Add(ball);
+        menu.Items.Add(food);
+        menu.Items.Add(water);
+        menu.Items.Add(away);
         menu.Items.Add(quit);
         menu.NeedsUpdate += (s, e) =>
         {
             choose.Header = Lang.T("Escolher pet...", "Choose pet...");
             treat.Header = Lang.T("Dar um petisco", "Give a treat");
             ball.Header = Lang.T("Jogar uma bolinha", "Throw a ball");
+            food.Header = Lang.T("Encher a tigela de comida", "Fill the food bowl");
+            water.Header = Lang.T("Encher a tigela de água", "Fill the water bowl");
+            away.Header = Lang.T("Guardar as tigelas", "Put the bowls away");
             quit.Header = Lang.T("Sair", "Quit");
         };
         using var png = new MemoryStream();
@@ -176,6 +188,12 @@ class App : Application
             for (int i = 0; i < 100 && Toy.All.Count > 0; i++) await System.Threading.Tasks.Task.Delay(100);
             Console.WriteLine("toys left after 10 s: " + Toy.All.Count);
             if (Toy.All.Count > 0) throw new Exception("the dogs did not take the toys");
+            foreach (var d in DogWindow.All) d.Brain.FoodIn = 0;
+            ToyWindow.Drop(ToyKind.FoodBowl);
+            for (int i = 0; i < 200 && Toy.All.Any(t => t.Level == Toy.BowlServings); i++) await System.Threading.Tasks.Task.Delay(100);
+            Console.WriteLine("food bowl servings left after 20 s: " + Toy.All.First(t => t.IsBowl).Level);
+            if (Toy.All.Any(t => t.Level == Toy.BowlServings)) throw new Exception("no dog went to the food bowl");
+            Toy.PutBowlsAway();
             var p = first.Position;
             Console.WriteLine($"smoke ok: {DogWindow.All.Count} dogs, first at {p.X},{p.Y}, cursor {GlobalCursor.Position}, scaling {first.DesktopScaling}");
             // keep them on screen for an outside screenshot

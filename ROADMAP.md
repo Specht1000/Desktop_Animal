@@ -15,13 +15,13 @@ Anotações dos pedidos, com o que já foi feito e o que falta.
 
 - **Instalador (Windows):** `DesktopAnimalSetup.exe` instala sem administrador em `%LocalAppData%\Programs\DesktopAnimal`. A pessoa escolhe se quer atalho na área de trabalho, atalho no menu Iniciar, abrir junto com o Windows e abrir ao terminar. Também cria o item em "Aplicativos instalados" para desinstalar.
 - **Nomes de raças e cores traduzidos** nos seis idiomas.
+- **Comida e água (v2):** no menu do ícone, "Encher a tigela de comida" e "Encher a tigela de água" (uma de cada, e escolher de novo enche). A tigela cai, fica no chão com 5 porções e vai esvaziando; "Guardar as tigelas" tira. De tempos em tempos (comida a cada 1,5 a 3 minutos, água a cada 1 a 2) um cachorro com fome ou sede vai andando até a tigela mais próxima que ainda tem porção e fica sentado ali enquanto toma uma porção. Não há desenho de comer ou beber, então ele só senta (veja abaixo).
 - **Comportamento por raça:** cada raça tem uma tendência de energia (pelo tamanho) e de sono (focinho achatado dorme mais), com base em estudos publicados. Está explicado no README ("How the breeds behave"), com as fontes e o limite dessa base: a raça explica só cerca de 9% do comportamento de um cachorro. Se aparecerem estudos por raça (por exemplo, atividade medida em Shih Tzu e Pastor Alemão separadamente), troque a fórmula de `Breed.Energy` por valores medidos.
 - **Limite de 12 pets** na tela (cada um guarda cerca de 9 MB de quadros), e cachorros parados não são redesenhados.
 - **Várias telas:** os cachorros (e a bolinha) atravessam de uma tela para a outra quando as telas se encostam de lado. Se as telas têm alturas diferentes, o cachorro "sobe" ou "desce" para o chão da tela em que entrou.
 
 ## Versão 2 (planejado)
 
-- **Comida e água:** uma tigela que o usuário coloca na tela (menu do ícone). Os cachorros vão até ela de vez em quando, comem ou bebem, e a tigela esvazia e pode ser enchida de novo. Mesma estrutura de `app/shared/Toy.cs` (um objeto na tela que o `Brain` procura) e animações novas de comer e beber, que precisam de sprites (veja a seção do artista).
 - **Brincadeira entre eles:** o `Brain` hoje só enxerga o mouse e os brinquedos. Precisa enxergar os outros cachorros: parar perto de outro, se cheirar, correr um atrás do outro (pega-pega) e dormir juntos. Comece pelo pega-pega e pelo dormir junto, que usam as animações que já existem.
 - **Reações:** reagir ao que o usuário faz, por exemplo ficar de olho quando o mouse fica parado em cima, dormir quando o computador fica um tempo sem uso, acordar com um barulho, comemorar quando o relógio bate uma hora cheia. Em Windows dá para ler o tempo sem uso com `GetLastInputInfo`.
 - **Outros pets:** gatos primeiro (a estrutura `res/<animal>/<raça>/` e o campo "Animal" da janela já existem), depois coelhos e passarinhos. Cada animal novo precisa das 12 animações em sprites; o comportamento pode ser o mesmo, com ajustes de velocidade.
@@ -47,6 +47,10 @@ Para o projeto crescer (outros estilos, gatos, mais raças, poses que faltam), o
   - as raças e os estilos desejados.
 - **Combinar por escrito:** preço por raça ou por folha, prazo, quantas revisões, quem fica com os direitos e se o artista pode ser creditado. Como o projeto é MIT e público, o artista precisa autorizar o uso dos desenhos no repositório (por exemplo, uma licença própria para a pasta `res/`).
 - **Dica:** peça primeiro uma raça de teste, para confirmar que a folha entra no cortador (`tools/Slicer.cs`) sem ajuste.
+
+### Comer e beber (precisa de sprite novo)
+
+Hoje o cachorro só senta perto da tigela. Para ficar bom, cada raça precisa de uma animação `eat` (cabeça baixa na tigela, mexendo a boca) e, se o artista quiser, `drink`. No código é um estado novo no `Brain` (ao chegar na tigela, em `GoToBowl`) com essas animações na lista obrigatória do README e do `tools/Slicer.cs`. A tigela tem 6 linhas de pixel desenhadas em código (`Toy.BowlArts`) e pode virar PNG quando houver um artista.
 
 ### Apoiar na parede (precisa de sprite novo)
 

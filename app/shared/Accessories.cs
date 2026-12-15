@@ -35,6 +35,9 @@ class Pixmap
             case 'S': return unchecked((int)0xFFB8863B);
             case 'e': return unchecked((int)0xFFF5EBDD);
             case 'E': return unchecked((int)0xFFD8C7A8);
+            case 'c': return unchecked((int)0xFF7EC8F2); // water
+            case 'C': return unchecked((int)0xFF4A9AD6);
+            case 'n': return unchecked((int)0xFF8B5A2B); // kibble
         }
         throw new ArgumentException("unknown color " + c);
     }

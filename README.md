@@ -82,6 +82,7 @@ Your pets are saved in `pets.txt` (`%AppData%\DesktopAnimal` on Windows, `~/.con
 | Walk to the edge of a screen | With two or more screens side by side, it walks over to the next one |
 | Move the mouse over a sleeping dog | Wakes up and stretches |
 | Tray icon → **Give a treat** | A treat falls; the nearest dog runs to it, eats it and shows its name with a heart |
+| Tray icon → **Fill the food bowl** / **Fill the water bowl** | A bowl drops and stays on the floor with 5 servings (click again to refill it). Now and then a hungry or thirsty dog walks over, sits there and takes one serving; the bowl empties as it goes. **Put the bowls away** removes them |
 | Tray icon → **Throw a ball** | A ball bounces and rolls; the dogs chase it and jump to catch it |
 
 To quit: right-click the tray icon → **Quit**.

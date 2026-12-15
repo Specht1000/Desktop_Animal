@@ -10,13 +10,15 @@ class ToyForm : Form
     public static List<ToyForm> All = new List<ToyForm>();
 
     readonly Toy toy;
-    readonly Bitmap art;
+    Bitmap art;
+    Pixmap shown; // what art was made from: a bowl changes as it empties
     readonly int width, height;
 
     ToyForm(Toy toy)
     {
         this.toy = toy;
-        art = Sprites.FromPixmap(toy.Art);
+        shown = toy.Art;
+        art = Sprites.FromPixmap(shown);
         width = art.Width * Toy.Pixel;
         height = art.Height * Toy.Pixel;
         FormBorderStyle = FormBorderStyle.None;
@@ -42,6 +44,7 @@ class ToyForm : Form
 
     public static void Drop(ToyKind kind)
     {
+        if ((kind == ToyKind.FoodBowl || kind == ToyKind.WaterBowl) && Toy.Refill(kind)) return; // already there: just filled
         var area = Screen.PrimaryScreen.WorkingArea;
         new ToyForm(Toy.Drop(kind, area.Left, area.Right, area.Top)).Show();
     }
@@ -57,6 +60,12 @@ class ToyForm : Form
             Toy.RemoveDead();
             Dispose();
             return;
+        }
+        if (toy.Art != shown)
+        {
+            art.Dispose();
+            shown = toy.Art;
+            art = Sprites.FromPixmap(shown);
         }
         using (var bmp = new Bitmap(width, height, PixelFormat.Format32bppArgb))
         {

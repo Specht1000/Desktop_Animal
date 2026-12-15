@@ -11,7 +11,8 @@ class ToyWindow : Window
     public static List<ToyWindow> All = new List<ToyWindow>();
 
     readonly Toy toy;
-    readonly Bitmap art;
+    Bitmap art;
+    Pixmap shown; // what art was made from: a bowl changes as it empties
     readonly int width, height;
 
     ToyWindow(ToyKind kind)
@@ -30,7 +31,8 @@ class ToyWindow : Window
         double s = DesktopScaling;
         var area = screen == null ? new PixelRect(0, 0, 1000, 800) : screen.WorkingArea;
         toy = Toy.Drop(kind, (int)(area.X / s), (int)(area.Right / s), (int)(area.Y / s));
-        art = new Frame { Width = toy.Art.Width, Height = toy.Art.Height, Pixels = toy.Art.Pixels }.ToBitmap();
+        shown = toy.Art;
+        art = new Frame { Width = shown.Width, Height = shown.Height, Pixels = shown.Pixels }.ToBitmap();
         width = toy.Art.Width * Toy.Pixel;
         height = toy.Art.Height * Toy.Pixel;
         Width = width;
@@ -43,6 +45,7 @@ class ToyWindow : Window
 
     public static void Drop(ToyKind kind)
     {
+        if ((kind == ToyKind.FoodBowl || kind == ToyKind.WaterBowl) && Toy.Refill(kind)) return; // already there: just filled
         new ToyWindow(kind).Show();
     }
     public void Tick()
@@ -56,6 +59,12 @@ class ToyWindow : Window
             Toy.RemoveDead();
             Close();
             return;
+        }
+        if (toy.Art != shown)
+        {
+            shown = toy.Art;
+            art = new Frame { Width = shown.Width, Height = shown.Height, Pixels = shown.Pixels }.ToBitmap();
+            ((Image)Content).Source = art;
         }
         Position = new PixelPoint((int)((toy.X - width / 2) * s), (int)((toy.Y - height / 2) * s));
     }
