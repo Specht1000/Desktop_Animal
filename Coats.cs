@@ -1,0 +1,97 @@
+using System.Collections.Generic;
+
+// a coat color: how to repaint the colored fur (and, if needed, the white fur) of a drawing
+class Coat
+{
+    public readonly string Id;
+    public readonly string Pt;
+    readonly string en;
+    public float H, S, L = -1;          // fur: target hue, saturation and lightness (L < 0 = as drawn)
+    public float WhiteS, WhiteL = -1;   // white areas (WhiteL < 0 = untouched)
+    public float DarkH, DarkS, DarkL = -1; // only for the dachshund's dark body
+
+    public Coat(string id, string pt, string en)
+    {
+        Id = id;
+        Pt = pt;
+        this.en = en;
+    }
+
+    public string Name { get { return Lang.T(Pt, en); } }
+}
+
+class Breed
+{
+    public string Pt, En;
+    public float Fur;         // average fur lightness in the drawing
+    public float White = 2;   // lightness from which fur counts as white (2 = no white areas)
+    public float Dark;        // below this it is the second tone (0 = none)
+    public bool GrayFur;      // the drawing has grey/black fur instead of warm tones
+    public Coat[] Coats;      // the first one is the drawing as is
+
+    public string Name { get { return Lang.T(Pt, En); } }
+
+    public Coat Find(string id)
+    {
+        foreach (var c in Coats)
+            if (c.Id == id || c.Pt == id) return c; // older saves stored the Portuguese name
+        return Coats[0];
+    }
+
+    static readonly Dictionary<string, Breed> Known = new Dictionary<string, Breed>
+    {
+        { "shihtzu", new Breed { Pt = "Shih Tzu", En = "Shih Tzu", Fur = 0.48f, White = 0.76f, Coats = new[] {
+            new Coat("gold_white", "Dourado e branco", "Gold & white"),
+            new Coat("black_white", "Preto e branco", "Black & white") { H = 25, S = 0.08f, L = 0.17f },
+            new Coat("liver_white", "Chocolate e branco", "Liver & white") { H = 18, S = 0.45f, L = 0.27f },
+            new Coat("grey_white", "Cinza e branco", "Grey & white") { H = 30, S = 0.06f, L = 0.45f },
+            new Coat("black", "Preto", "Black") { H = 25, S = 0.08f, L = 0.20f, WhiteS = 0.05f, WhiteL = 0.34f },
+            new Coat("white", "Branco", "White") { H = 36, S = 0.35f, L = 0.86f, WhiteS = 0.25f, WhiteL = 0.94f },
+        } } },
+        { "pug", new Breed { Pt = "Pug", En = "Pug", Fur = 0.70f, Coats = new[] {
+            new Coat("fawn", "Abricó", "Fawn"),
+            new Coat("black", "Preto", "Black") { H = 25, S = 0.07f, L = 0.19f },
+            new Coat("silver", "Prata", "Silver") { H = 35, S = 0.10f, L = 0.69f },
+        } } },
+        { "golden", new Breed { Pt = "Golden Retriever", En = "Golden Retriever", Fur = 0.66f, Coats = new[] {
+            new Coat("golden", "Dourado", "Golden"),
+            new Coat("cream", "Creme", "Cream") { H = 37, S = 0.62f, L = 0.81f },
+            new Coat("red_golden", "Dourado avermelhado", "Red golden") { H = 22, S = 0.66f, L = 0.45f },
+        } } },
+        { "corgi", new Breed { Pt = "Corgi", En = "Corgi", Fur = 0.55f, White = 0.78f, Coats = new[] {
+            new Coat("red_white", "Vermelho e branco", "Red & white"),
+            new Coat("fawn_white", "Fulvo e branco", "Fawn & white") { H = 33, S = 0.60f, L = 0.67f },
+            new Coat("sable", "Sable", "Sable") { H = 22, S = 0.52f, L = 0.34f },
+            new Coat("black_white", "Preto e branco", "Black & white") { H = 25, S = 0.08f, L = 0.17f },
+        } } },
+        { "husky", new Breed { Pt = "Husky Siberiano", En = "Siberian Husky", Fur = 0.33f, White = 0.74f, GrayFur = true, Coats = new[] {
+            new Coat("black_white", "Preto e branco", "Black & white"),
+            new Coat("grey_white", "Cinza e branco", "Grey & white") { H = 30, S = 0.05f, L = 0.52f },
+            new Coat("red_white", "Vermelho e branco", "Red & white") { H = 22, S = 0.60f, L = 0.45f },
+            new Coat("brown_white", "Marrom e branco", "Brown & white") { H = 20, S = 0.38f, L = 0.28f },
+            new Coat("white", "Branco", "White") { H = 36, S = 0.25f, L = 0.90f },
+        } } },
+        { "frenchbulldog", new Breed { Pt = "Buldogue Francês", En = "French Bulldog", Fur = 0.76f, Coats = new[] {
+            new Coat("fawn", "Fulvo", "Fawn"),
+            new Coat("cream", "Creme", "Cream") { H = 37, S = 0.55f, L = 0.87f },
+            new Coat("black", "Preto", "Black") { H = 25, S = 0.07f, L = 0.19f },
+            new Coat("blue", "Azul (cinza)", "Blue (grey)") { H = 30, S = 0.04f, L = 0.45f },
+            new Coat("chocolate", "Chocolate", "Chocolate") { H = 20, S = 0.42f, L = 0.33f },
+        } } },
+        { "dachshund", new Breed { Pt = "Salsicha", En = "Dachshund", Fur = 0.48f, Dark = 0.33f, Coats = new[] {
+            new Coat("chocolate_tan", "Chocolate e canela", "Chocolate & tan"),
+            new Coat("black_tan", "Preto e canela", "Black & tan") { DarkH = 20, DarkS = 0.08f, DarkL = 0.11f },
+            new Coat("red", "Vermelho", "Red") { H = 22, S = 0.72f, L = 0.50f, DarkH = 17, DarkS = 0.68f, DarkL = 0.36f },
+            new Coat("cream", "Creme", "Cream") { H = 36, S = 0.62f, L = 0.79f, DarkH = 34, DarkS = 0.55f, DarkL = 0.69f },
+        } } },
+    };
+
+    // a new breed (just PNGs in res/) shows up with the drawn color
+    public static Breed Get(string id)
+    {
+        Breed b;
+        if (!Known.TryGetValue(id, out b))
+            Known[id] = b = new Breed { Pt = id, En = id, Coats = new[] { new Coat("default", "Padrão", "Default") } };
+        return b;
+    }
+}
