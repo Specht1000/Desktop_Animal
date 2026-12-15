@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
@@ -57,6 +58,16 @@ class Breed
     public float White = 2;   // lightness from which fur counts as white (2 = no white areas)
     public float Dark;        // below this it is the second tone (0 = none)
     public bool GrayFur;      // the drawing has grey/black fur instead of warm tones
+    public bool Brachy;       // flat-faced breed
+
+    // How lively the breed is, 0.7 (smallest) to 1.2 (largest), from body size (Height is the real size, compressed):
+    // pet dogs are more active the bigger the breed (Frontiers in Veterinary Science 2025, 28,562 dogs).
+    // A gentle tilt only: breed explains about 9% of the behavior of a single dog (Morrill et al., Science 2022).
+    public float Energy { get { return 0.7f + 0.5f * Math.Max(0, Math.Min(1, (Height - 62) / 64f)); } }
+
+    // How often it rests: flat-faced dogs spend more time asleep (Brain Structure and Function 2023, 92 dogs, EEG),
+    // and lively dogs rest less. See README, "How the breeds behave".
+    public float Sleepiness { get { return (Brachy ? 1.4f : 1f) / Energy; } }
     public Coat[] Coats;      // the first one is the drawing as is
 
     public string Name { get { return Lang.T(Pt, En); } }
@@ -70,7 +81,7 @@ class Breed
 
     static readonly Dictionary<string, Breed> Known = new Dictionary<string, Breed>
     {
-        { "shihtzu", new Breed { Height = 80, Pt = "Shih Tzu", En = "Shih Tzu", Fur = 0.48f, White = 0.76f, Coats = new[] {
+        { "shihtzu", new Breed { Brachy = true, Height = 80, Pt = "Shih Tzu", En = "Shih Tzu", Fur = 0.48f, White = 0.76f, Coats = new[] {
             new Coat("gold_white", "Dourado e branco", "Gold & white"),
             new Coat("black_white", "Preto e branco", "Black & white") { H = 25, S = 0.08f, L = 0.17f },
             new Coat("liver_white", "Chocolate e branco", "Liver & white") { H = 18, S = 0.45f, L = 0.27f },
@@ -78,7 +89,7 @@ class Breed
             new Coat("black", "Preto", "Black") { H = 25, S = 0.08f, L = 0.20f, WhiteS = 0.05f, WhiteL = 0.34f },
             new Coat("white", "Branco", "White") { H = 36, S = 0.35f, L = 0.86f, WhiteS = 0.25f, WhiteL = 0.94f },
         } } },
-        { "pug", new Breed { Height = 84, Pt = "Pug", En = "Pug", Fur = 0.70f, Coats = new[] {
+        { "pug", new Breed { Brachy = true, Height = 84, Pt = "Pug", En = "Pug", Fur = 0.70f, Coats = new[] {
             new Coat("fawn", "Abricó", "Fawn"),
             new Coat("black", "Preto", "Black") { H = 25, S = 0.07f, L = 0.19f },
             new Coat("silver", "Prata", "Silver") { H = 35, S = 0.10f, L = 0.69f },
@@ -101,7 +112,7 @@ class Breed
             new Coat("brown_white", "Marrom e branco", "Brown & white") { H = 20, S = 0.38f, L = 0.28f },
             new Coat("white", "Branco", "White") { H = 36, S = 0.25f, L = 0.90f },
         } } },
-        { "frenchbulldog", new Breed { Height = 82, Pt = "Buldogue Francês", En = "French Bulldog", Fur = 0.76f, Coats = new[] {
+        { "frenchbulldog", new Breed { Brachy = true, Height = 82, Pt = "Buldogue Francês", En = "French Bulldog", Fur = 0.76f, Coats = new[] {
             new Coat("fawn", "Fulvo", "Fawn"),
             new Coat("cream", "Creme", "Cream") { H = 37, S = 0.55f, L = 0.87f },
             new Coat("black", "Preto", "Black") { H = 25, S = 0.07f, L = 0.19f },
@@ -114,7 +125,7 @@ class Breed
             new Coat("blue_gold", "Azul e dourado", "Blue & gold") { H = 40, S = 0.72f, L = 0.69f },
             new Coat("black_gold", "Preto e dourado", "Black & gold") { H = 40, S = 0.72f, L = 0.69f, Saddle = 0.5f },
         } } },
-        { "englishbulldog", new Breed { Height = 90, Pt = "Buldogue Inglês", En = "English Bulldog", Fur = 0.52f, White = 0.82f, Coats = new[] {
+        { "englishbulldog", new Breed { Brachy = true, Height = 90, Pt = "Buldogue Inglês", En = "English Bulldog", Fur = 0.52f, White = 0.82f, Coats = new[] {
             new Coat("tan_white", "Castanho e branco", "Tan & white"),
             new Coat("red_white", "Vermelho e branco", "Red & white") { H = 17, S = 0.62f, L = 0.38f },
             new Coat("fawn_white", "Fulvo e branco", "Fawn & white") { H = 34, S = 0.55f, L = 0.68f },

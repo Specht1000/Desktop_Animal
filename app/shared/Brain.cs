@@ -23,6 +23,7 @@ class Brain
     public float X, Y;
     public bool FacingLeft;
     public Toy Target; // a toy to run to, set by the window
+    public float Energy = 1, Sleepiness = 1; // breed tilt of what it does when left alone (Breed.Energy / Breed.Sleepiness)
 
     readonly Func<string, int> frameCount;
     readonly Random rng;
@@ -227,15 +228,23 @@ class Brain
             SetState(State.Idle, 60);
             return;
         }
-        int r = rng.Next(100);
+        // chances out of 100 for an average dog: walk, run, idle, blink, sit, sleep, stretch, jump
+        int[] w = { (int)Math.Round(30 * Energy), (int)Math.Round(10 * Energy), 15, 8, (int)Math.Round(12 * Sleepiness), (int)Math.Round(10 * Sleepiness), 7, (int)Math.Round(8 * Energy) };
+        int total = 0;
+        foreach (int x in w) total += x;
+        int r = rng.Next(total), k = 0;
+        while (r >= w[k]) r -= w[k++];
         FacingLeft = rng.Next(2) == 0;
-        if (r < 30) SetState(State.Walk, 80 + rng.Next(150));
-        else if (r < 40) SetState(State.Run, 25 + rng.Next(25));
-        else if (r < 55) SetState(State.Idle, 60 + rng.Next(80));
-        else if (r < 63) SetState(State.Blink, 24);
-        else if (r < 75) SetState(State.Sit, 80 + rng.Next(100));
-        else if (r < 85) SetState(State.Sleep, 300 + rng.Next(500));
-        else if (r < 92) SetState(State.Stretch, 36);
-        else SetState(State.Jump, 21);
+        switch (k)
+        {
+            case 0: SetState(State.Walk, 80 + rng.Next(150)); break;
+            case 1: SetState(State.Run, 25 + rng.Next(25)); break;
+            case 2: SetState(State.Idle, 60 + rng.Next(80)); break;
+            case 3: SetState(State.Blink, 24); break;
+            case 4: SetState(State.Sit, 80 + rng.Next(100)); break;
+            case 5: SetState(State.Sleep, 300 + rng.Next(500)); break;
+            case 6: SetState(State.Stretch, 36); break;
+            default: SetState(State.Jump, 21); break;
+        }
     }
 }

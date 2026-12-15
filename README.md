@@ -88,13 +88,24 @@ To quit: right-click the tray icon → **Quit**.
 
 Pets are saved as `name|breed|coat` lines, with a fourth `|hat` field when the pet wears a hat. The coat is a color name or a hex code such as `#3366CC`.
 
+## How the breeds behave
+
+Left alone, each breed picks what to do with slightly different odds, based on two findings from studies of pet dogs:
+
+- **Bigger dogs are more active.** In 28,562 dogs wearing activity monitors, activity went up with breed size ([Frontiers in Veterinary Science, 2025](https://www.frontiersin.org/journals/veterinary-science/articles/10.3389/fvets.2025.1572794/pdf)). So a German Shepherd walks and runs more than a Chihuahua. Size is read from the breed height in `app/shared/Coats.cs`, and it moves the odds between 0.7× (smallest) and 1.2× (largest).
+- **Flat-faced dogs spend more time asleep.** In an EEG study of 92 dogs, short-skulled breeds slept more ([Brain Structure and Function, 2023](https://link.springer.com/article/10.1007/s00429-023-02706-y)); the authors link it to breathing problems that make the sleep poor. Shih Tzu, Pug, French Bulldog and English Bulldog get 1.4× more sleep (and sitting) on top of the size effect.
+
+Result, for each pick of a new activity: a Shih Tzu sleeps about 16% of the time and a German Shepherd about 8%; a Shih Tzu walks or runs 31% and a German Shepherd 45%.
+
+This is only a gentle tilt. Breed explains about 9% of the behavior of a single dog ([Morrill et al., Science, 2022](https://pubmed.ncbi.nlm.nih.gov/35482869/)), so every dog still does everything; it just does some things more often. Both studies measure averages of many dogs, not each breed on its own, so the per-breed numbers are an estimate from size and skull shape, not a measurement of that breed.
+
 ## Adding a breed
 
 Put transparent PNGs in `res/dog/<breed>/`, facing right, named `<animation>_<number>.png` (numbering starts at 0), then build again. The breed shows up in the list on its own.
 
 Required animations: `idle`, `blink`, `sit`, `walk`, `run`, `sleep` (at least 2 frames), `stretch`, `love`, `jump`, `fall`, `land`, `drag`.
 
-To give the breed a proper name and more colors, add it to `app/shared/Coats.cs`. Recoloring only changes the warm tones (orange, beige, brown) of the drawing, or the grey tones for breeds marked `GrayFur`.
+To give the breed a proper name and more colors, add it to `app/shared/Coats.cs` (set `Brachy = true` if it is a flat-faced breed, and `Height` also sets how lively it is). Recoloring only changes the warm tones (orange, beige, brown) of the drawing, or the grey tones for breeds marked `GrayFur`.
 
 To cut a sprite sheet (8 columns × 6 rows, transparent background), put it in `tools/sheets/`, register the breed in `tools/Slicer.cs` and run from the project root:
 

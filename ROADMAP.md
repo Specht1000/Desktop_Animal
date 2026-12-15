@@ -15,6 +15,7 @@ Anotações dos pedidos, com o que já foi feito e o que falta.
 
 - **Instalador (Windows):** `DesktopAnimalSetup.exe` instala sem administrador em `%LocalAppData%\Programs\DesktopAnimal`. A pessoa escolhe se quer atalho na área de trabalho, atalho no menu Iniciar, abrir junto com o Windows e abrir ao terminar. Também cria o item em "Aplicativos instalados" para desinstalar.
 - **Nomes de raças e cores traduzidos** nos seis idiomas.
+- **Comportamento por raça:** cada raça tem uma tendência de energia (pelo tamanho) e de sono (focinho achatado dorme mais), com base em estudos publicados. Está explicado no README ("How the breeds behave"), com as fontes e o limite dessa base: a raça explica só cerca de 9% do comportamento de um cachorro. Se aparecerem estudos por raça (por exemplo, atividade medida em Shih Tzu e Pastor Alemão separadamente), troque a fórmula de `Breed.Energy` por valores medidos.
 - **Limite de 12 pets** na tela (cada um guarda cerca de 9 MB de quadros), e cachorros parados não são redesenhados.
 - **Várias telas:** os cachorros (e a bolinha) atravessam de uma tela para a outra quando as telas se encostam de lado. Se as telas têm alturas diferentes, o cachorro "sobe" ou "desce" para o chão da tela em que entrou.
 

@@ -59,6 +59,8 @@ class DogWindow : Window
                 }).ToArray();
         }
         Brain = new Brain(standing.Width, standing.Height, top, bottom, dogHeight, n => frames[n].Length, Rng, hatHeight);
+        Brain.Energy = global::Breed.Get(breed).Energy;
+        Brain.Sleepiness = global::Breed.Get(breed).Sleepiness;
         scale = Brain.SpriteW / (double)standing.Width;
 
         SystemDecorations = SystemDecorations.None;

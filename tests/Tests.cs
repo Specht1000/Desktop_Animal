@@ -515,6 +515,43 @@ public class ToyTests
     }
 }
 
+public class BreedBehaviorTests
+{
+    static (int Sleep, int Move) Count(Breed breed)
+    {
+        var b = new Brain(100, 100, 0, 99, 100, a => 4, new Random(7)) { Energy = breed.Energy, Sleepiness = breed.Sleepiness };
+        int sleep = 0, move = 0;
+        for (int i = 0; i < 400000; i++)
+        {
+            b.Tick(0, 0, 0, 1000, 800);
+            if (b.State == State.Sleep) sleep++;
+            else if (b.State == State.Walk || b.State == State.Run) move++;
+        }
+        return (sleep, move);
+    }
+
+    [Fact]
+    public void ABigLivelyBreedSleepsLessThanASmallFlatFacedOne()
+    {
+        var shihTzu = Count(Breed.Get("shihtzu"));
+        var shepherd = Count(Breed.Get("germanshepherd"));
+        Assert.True(shihTzu.Sleep > shepherd.Sleep * 1.5, $"{shihTzu.Sleep} vs {shepherd.Sleep}");
+        Assert.True(shepherd.Move > shihTzu.Move * 1.2, $"{shepherd.Move} vs {shihTzu.Move}");
+    }
+
+    [Fact]
+    public void OnlyFlatFacedBreedsAreMarkedAndAllValuesAreGentle()
+    {
+        var flat = Sprites.Breeds().Where(id => Breed.Get(id).Brachy).OrderBy(id => id);
+        Assert.Equal(new[] { "englishbulldog", "frenchbulldog", "pug", "shihtzu" }, flat);
+        Assert.All(Sprites.Breeds().Select(Breed.Get), b =>
+        {
+            Assert.InRange(b.Energy, 0.7f, 1.2f);
+            Assert.InRange(b.Sleepiness, 0.8f, 2.1f);
+        });
+    }
+}
+
 public class ScreenSpanTests
 {
     static System.Drawing.Rectangle R(int x, int y, int w, int h) => new System.Drawing.Rectangle(x, y, w, h);

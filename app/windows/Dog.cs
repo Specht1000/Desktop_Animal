@@ -55,6 +55,8 @@ class Dog : Form
             }
         }
         brain = new Brain(standing.Width, standing.Height, top, bottom, dogHeight, n => frames[n].Length, Rng, hatHeight);
+        brain.Energy = global::Breed.Get(breed).Energy;
+        brain.Sleepiness = global::Breed.Get(breed).Sleepiness;
         scale = brain.SpriteW / (float)standing.Width;
 
         FormBorderStyle = FormBorderStyle.None;
