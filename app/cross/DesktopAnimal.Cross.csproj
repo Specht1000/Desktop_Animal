@@ -8,6 +8,7 @@
     <Nullable>disable</Nullable>
     <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
     <RollForward>Major</RollForward>
+    <ApplicationIcon>..\DesktopAnimal.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>

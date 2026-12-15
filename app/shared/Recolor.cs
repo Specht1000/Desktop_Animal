@@ -70,13 +70,21 @@ static class Recolor
             (int)Mix(c.B, n.B, weight)).ToArgb();
     }
 
-    // only valid for 0 <= h < 120, which covers every fur color
-    static Color FromHsl(float h, float s, float l)
+    public static Color FromHsl(float h, float s, float l)
     {
+        h = (h % 360 + 360) % 360;
         float c = (1 - Math.Abs(2 * l - 1)) * s;
         float x = c * (1 - Math.Abs(h / 60 % 2 - 1));
-        float m = l - c / 2;
-        float r = h < 60 ? c : x, g = h < 60 ? x : c;
-        return Color.FromArgb((int)((r + m) * 255), (int)((g + m) * 255), (int)(m * 255));
+        float m = l - c / 2, r, g, b;
+        switch ((int)(h / 60))
+        {
+            case 0: r = c; g = x; b = 0; break;
+            case 1: r = x; g = c; b = 0; break;
+            case 2: r = 0; g = c; b = x; break;
+            case 3: r = 0; g = x; b = c; break;
+            case 4: r = x; g = 0; b = c; break;
+            default: r = c; g = 0; b = x; break;
+        }
+        return Color.FromArgb((int)((r + m) * 255), (int)((g + m) * 255), (int)((b + m) * 255));
     }
 }

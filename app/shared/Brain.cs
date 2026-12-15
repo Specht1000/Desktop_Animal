@@ -6,13 +6,14 @@ enum State { Idle, Blink, Sit, Walk, Run, Sleep, Stretch, Love, Jump, Fall, Land
 
 class Brain
 {
-    public const int Top = 34; // room above the drawing for the name
+    public const int NameBand = 34; // room above the drawing for the name
     public const int Forever = 999999;
 
     public static readonly string[] Animations = { "idle", "blink", "sit", "walk", "run", "sleep", "stretch", "love", "jump", "fall", "land", "drag" };
 
     // on-screen size of a frame, the dog's standing height and the empty space above its head
     public readonly int SpriteW, SpriteH, DogH, HeadY, WinW, WinH;
+    public readonly int Top; // where the drawing starts: the name band plus the part of a hat above the head
 
     public State State = State.Idle;
     public string Anim = "idle";
@@ -20,6 +21,7 @@ class Brain
     public int Ticks, NameTicks;
     public float X, Y;
     public bool FacingLeft;
+    public Toy Target; // a toy to run to, set by the window
 
     readonly Func<string, int> frameCount;
     readonly Random rng;
@@ -29,7 +31,7 @@ class Brain
     bool pressed, dragging;
 
     // frameW/H: size of the drawing; top/bottom: first and last row with something drawn in idle_0
-    public Brain(int frameW, int frameH, int top, int bottom, int dogHeight, Func<string, int> frameCount, Random rng)
+    public Brain(int frameW, int frameH, int top, int bottom, int dogHeight, Func<string, int> frameCount, Random rng, int hatHeight = 0)
     {
         this.frameCount = frameCount;
         this.rng = rng;
@@ -39,6 +41,7 @@ class Brain
         SpriteH = (int)Math.Round(frameH * scale);
         HeadY = (int)(top * scale);
         WinW = Math.Max(SpriteW, 132) + 40; // 132: a 12-letter name must fit
+        Top = NameBand + hatHeight;
         WinH = SpriteH + Top;
     }
 
@@ -123,7 +126,8 @@ class Brain
             bool near = dist < 200;
             if (State != State.Love && State != State.Land)
             {
-                if (State == State.Sleep)
+                if (Target != null && Target.Alive) Chase(areaBottom);
+                else if (State == State.Sleep)
                 {
                     if (dist < 70 && cursorMoved) SetState(State.Stretch, 36);
                 }
@@ -144,6 +148,24 @@ class Brain
             if (Ticks > duration) PickNext();
         }
         Animate();
+    }
+
+    // runs to the toy and takes it: a treat gives a heart, a ball a jump
+    void Chase(int areaBottom)
+    {
+        float toToy = Target.X - (X + WinW / 2);
+        FacingLeft = toToy < 0;
+        if (State != State.Run) SetState(State.Run, Forever);
+        if (Math.Abs(toToy) >= 22 || Target.Y < areaBottom - 80) return;
+        var kind = Target.Kind;
+        Target.Alive = false;
+        Target = null;
+        if (kind == ToyKind.Treat)
+        {
+            NameTicks = 90;
+            SetState(State.Love, 60);
+        }
+        else SetState(State.Jump, 21);
     }
 
     void Animate()

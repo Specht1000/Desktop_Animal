@@ -40,6 +40,27 @@ static class Sprites
         return l.ToArray();
     }
 
+    public static Bitmap FromPixmap(Pixmap pixmap)
+    {
+        var b = new Bitmap(pixmap.Width, pixmap.Height, PixelFormat.Format32bppArgb);
+        var data = b.LockBits(new Rectangle(0, 0, b.Width, b.Height), ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb);
+        Marshal.Copy(pixmap.Pixels, 0, data.Scan0, pixmap.Pixels.Length);
+        b.UnlockBits(data);
+        return b;
+    }
+
+    // { column of the middle of the head, first row of the head } of a frame
+    public static Point Head(Bitmap b)
+    {
+        var data = b.LockBits(new Rectangle(0, 0, b.Width, b.Height), ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
+        var px = new int[b.Width * b.Height];
+        Marshal.Copy(data.Scan0, px, 0, px.Length);
+        b.UnlockBits(data);
+        int x, top;
+        Accessories.Anchor(px, b.Width, b.Height, out x, out top);
+        return new Point(x, top);
+    }
+
     static void Repaint(Bitmap b, Breed breed, Coat coat)
     {
         var data = b.LockBits(new Rectangle(0, 0, b.Width, b.Height), ImageLockMode.ReadWrite, PixelFormat.Format32bppArgb);

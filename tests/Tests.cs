@@ -34,7 +34,7 @@ public class SpriteTests
         Assert.True(Breed.Get("golden").Height < Breed.Get("germanshepherd").Height);
     }
 
-    static (int r, int g, int b) Average(Frame f)
+    internal static (int r, int g, int b) Average(Frame f)
     {
         long r = 0, g = 0, b = 0, n = 0;
         for (int y = 0; y < f.Height; y += 3)
@@ -223,5 +223,349 @@ public class BrainTests
         Assert.Contains(State.Sleep, seen);
         Assert.Contains(State.Jump, seen);
         Assert.Contains(State.Land, seen);
+    }
+}
+
+public class ColorTests
+{
+    [Fact]
+    public void HexBecomesACoat()
+    {
+        var coat = Coat.FromHex("#ff8800");
+        Assert.Equal("#FF8800", coat.Id);
+        Assert.InRange(coat.H, 31f, 33f);
+        Assert.Equal(1f, coat.S, 2);
+        Assert.Equal(0.5f, coat.L, 2);
+    }
+
+    [Theory]
+    [InlineData("#12")]
+    [InlineData("#GGGGGG")]
+    [InlineData("blue")]
+    [InlineData("FF8800")]
+    [InlineData("#1234567")]
+    [InlineData("#-12345")]
+    [InlineData("# 12345")]
+    [InlineData("")]
+    [InlineData(null)]
+    public void BadHexIsRefused(string hex) => Assert.Null(Coat.FromHex(hex));
+
+    [Fact]
+    public void FindKeepsHexAndFallsBackOtherwise()
+    {
+        var pug = Breed.Get("pug");
+        Assert.Equal("#336699", pug.Find("#336699").Id);
+        Assert.Equal("#336699", pug.Find("#336699".ToLower()).Id);
+        Assert.Equal("fawn", pug.Find("#xyz").Id);
+    }
+
+    [Fact]
+    public void HslCoversTheWholeWheel()
+    {
+        for (int hue = 0; hue < 360; hue += 7)
+        {
+            var c = Recolor.FromHsl(hue, 0.8f, 0.5f);
+            double d = Math.Abs(c.GetHue() - hue);
+            Assert.True(Math.Min(d, 360 - d) < 1.5, hue + " came back as " + c.GetHue());
+        }
+    }
+
+    [Fact]
+    public void SwatchesAreSixtyValidColors()
+    {
+        var swatches = Coat.Swatches();
+        Assert.Equal(60, swatches.Length);
+        Assert.All(swatches, s => Assert.NotNull(Coat.FromHex(s)));
+    }
+
+    [Fact]
+    public void BluePaintsFurBlueAndLeavesTheRest()
+    {
+        var pug = Breed.Get("pug");
+        var blue = pug.Find("#3366CC");
+        int fur = Recolor.Tint(unchecked((int)0xFFC8A070), pug, blue);
+        Assert.True((fur & 255) > (fur >> 16 & 255) + 50, "fur is " + fur.ToString("X8"));
+        foreach (int other in new[] { 0x00C88040, unchecked((int)0xFF101010), unchecked((int)0xFF2060E0) }) // transparent, outline, blue bow
+            Assert.Equal(other, Recolor.Tint(other, pug, blue));
+    }
+
+    [Fact]
+    public void EveryBreedAcceptsACustomColor()
+    {
+        foreach (var id in Sprites.Breeds())
+        {
+            var (r, g, b) = SpriteTests.Average(Sprites.Load(id, "idle", "#3366CC")[0]);
+            var (r0, g0, b0) = SpriteTests.Average(Sprites.Load(id, "idle", "")[0]);
+            Assert.NotEqual((r, g, b), (r0, g0, b0));
+        }
+    }
+}
+
+public class LanguageTests
+{
+    [Fact]
+    public void EveryEntryHasAllLanguages() =>
+        Assert.All(Lang.Table, e =>
+        {
+            Assert.Equal(Lang.Codes.Length - 2, e.Value.Length);
+            Assert.All(e.Value, text => Assert.False(string.IsNullOrWhiteSpace(text), e.Key));
+        });
+
+    [Fact]
+    public void BreedAndCoatNamesAreTranslated() =>
+        Assert.All(Sprites.Breeds().Select(Breed.Get), b =>
+        {
+            Assert.True(Lang.Table.ContainsKey(b.En), b.En);
+            Assert.All(b.Coats, c => Assert.True(Lang.Table.ContainsKey(c.En), c.En));
+        });
+
+    [Fact]
+    public void HatNamesAreTranslated() =>
+        Assert.All(Accessories.Hats, h => Assert.True(Lang.Table.ContainsKey(h.En), h.En));
+
+    [Fact]
+    public void TextFollowsTheLanguage()
+    {
+        var before = Lang.Code;
+        try
+        {
+            Lang.Set("pt");
+            Assert.Equal("Colocar", Lang.T("Colocar", "Put on desktop"));
+            Lang.Set("en");
+            Assert.Equal("Put on desktop", Lang.T("Colocar", "Put on desktop"));
+            Lang.Set("es");
+            Assert.Equal("Poner en el escritorio", Lang.T("Colocar", "Put on desktop"));
+            Lang.Set("de");
+            Assert.Equal("Beenden", Lang.T("Sair", "Quit"));
+            Assert.Equal("not translated", Lang.T("não traduzido", "not translated"));
+            Lang.Set("klingon");
+            Assert.Equal("de", Lang.Code);
+        }
+        finally { Lang.Set(before); }
+    }
+}
+
+public class AccessoryTests
+{
+    [Fact]
+    public void FiveHatsWithDifferentIds()
+    {
+        Assert.Equal(5, Accessories.Hats.Select(h => h.Id).Distinct().Count());
+        Assert.Null(Accessories.Find(""));
+        Assert.Null(Accessories.Find("fedora"));
+        Assert.Equal("crown", Accessories.Find("crown").Id);
+    }
+
+    [Fact]
+    public void HatsAreAboutAThirdOfTheDog()
+    {
+        foreach (var hat in Accessories.Hats)
+            foreach (int height in new[] { 62, 90, 126 })
+                Assert.InRange(hat.Art.Width * Accessories.Scale(height, hat), height * 0.2, height * 0.5);
+    }
+
+    [Fact]
+    public void AnchorFindsTheHead()
+    {
+        // a body on the left, a head higher up on the right
+        var px = new int[40 * 30];
+        for (int y = 10; y < 30; y++) for (int x = 5; x < 36; x++) px[y * 40 + x] = unchecked((int)0xFF808080);
+        for (int y = 4; y < 12; y++) for (int x = 28; x < 36; x++) px[y * 40 + x] = unchecked((int)0xFF808080);
+        Accessories.Anchor(px, 40, 30, out int ax, out int top);
+        Assert.Equal(4, top);
+        Assert.InRange(ax, 30, 32);
+    }
+
+    [Fact]
+    public void AnchorOfAnEmptyFrameIsHarmless()
+    {
+        Accessories.Anchor(new int[100], 10, 10, out int ax, out int top);
+        Assert.Equal((5, 0), (ax, top));
+    }
+
+    // every frame of every breed gets a head position inside the drawing, in the upper part
+    [Fact]
+    public void EveryFrameHasAHead()
+    {
+        foreach (var breed in Sprites.Breeds())
+            foreach (var anim in Brain.Animations)
+                foreach (var frame in Sprites.Load(breed, anim, ""))
+                {
+                    Accessories.Anchor(frame.Pixels, frame.Width, frame.Height, out int x, out int top);
+                    Assert.InRange(x, 0, frame.Width - 1);
+                    Assert.InRange(top, 0, frame.Height * 3 / 4);
+                }
+    }
+
+    [Fact]
+    public void HatMakesTheWindowTaller()
+    {
+        var plain = new Brain(100, 100, 0, 99, 100, a => 4, new Random(1));
+        var hatted = new Brain(100, 100, 0, 99, 100, a => 4, new Random(1), 20);
+        Assert.Equal((Brain.NameBand, Brain.NameBand + 20), (plain.Top, hatted.Top));
+        Assert.Equal(plain.WinH + 20, hatted.WinH);
+    }
+
+    [Fact]
+    public void HatIsSavedAndRestored()
+    {
+        var pets = PetFile.Parse(new[] { "A|pug|#3366CC|party", "B|pug|black|fedora", "C|pug|black" }, new[] { "pug" });
+        Assert.Equal(new[] { "party", "", "" }, pets.Select(p => p[3]));
+        Assert.Equal("#3366CC", pets[0][2]);
+        Assert.Equal("A|pug|#3366CC|party", PetFile.Line("A", "pug", "#3366CC", "party"));
+        Assert.Equal("C|pug|black", PetFile.Line("C", "pug", "black", ""));
+    }
+}
+
+public class ToyTests
+{
+    const int Left = 0, Right = 1000, Floor = 800;
+
+    [Fact]
+    public void ATreatFallsAndStays()
+    {
+        var treat = new Toy(ToyKind.Treat, 500, 0, 3);
+        for (int i = 0; i < 200; i++) treat.Tick(Left, Right, Floor);
+        Assert.True(treat.OnFloor(Floor));
+        Assert.Equal(0f, treat.VX);
+        Assert.Equal(Floor - treat.Radius, treat.Y);
+    }
+
+    [Fact]
+    public void ABallBouncesAndSettles()
+    {
+        var ball = new Toy(ToyKind.Ball, 500, 0, 6);
+        bool bounced = false;
+        float low = 0;
+        for (int i = 0; i < 800; i++)
+        {
+            ball.Tick(Left, Right, Floor);
+            if (ball.VY < -3) bounced = true;
+            low = ball.Y;
+        }
+        Assert.True(bounced);
+        Assert.InRange(low, Floor - ball.Radius - 1, Floor - ball.Radius);
+        Assert.InRange(Math.Abs(ball.VX), 0, 1);
+    }
+
+    [Fact]
+    public void ABallTurnsAtTheEdges()
+    {
+        var ball = new Toy(ToyKind.Ball, 990, Floor - 50, 12);
+        for (int i = 0; i < 5; i++) ball.Tick(Left, Right, Floor);
+        Assert.True(ball.VX < 0);
+        Assert.InRange(ball.X, Left, Right);
+    }
+
+    [Fact]
+    public void ANeglectedToyGoesAway()
+    {
+        var treat = new Toy(ToyKind.Treat, 500, Floor, 0);
+        for (int i = 0; i < 1001; i++) treat.Tick(Left, Right, Floor);
+        Assert.False(treat.Alive);
+    }
+
+    [Fact]
+    public void NearestIgnoresTakenToys()
+    {
+        Toy.All.Clear();
+        var far = new Toy(ToyKind.Treat, 900, 0, 0);
+        var near = new Toy(ToyKind.Ball, 100, 0, 0);
+        Toy.All.Add(far);
+        Toy.All.Add(near);
+        Assert.Same(near, Toy.Nearest(200));
+        near.Alive = false;
+        Assert.Same(far, Toy.Nearest(200));
+        Toy.All.Clear();
+        Assert.Null(Toy.Nearest(200));
+    }
+}
+
+public class ChaseTests
+{
+    const int Left = 0, Right = 1000, Bottom = 800;
+
+    static Brain Make()
+    {
+        var b = new Brain(100, 100, 0, 99, 100, a => 4, new Random(1));
+        b.X = 100;
+        b.Y = Bottom - b.WinH;
+        b.SetState(State.Idle, Brain.Forever);
+        return b;
+    }
+
+    static void Tick(Brain b) => b.Tick(-5000, -5000, Left, Right, Bottom);
+
+    static int CenterX(Brain b) => (int)b.X + b.WinW / 2;
+
+    [Fact]
+    public void RunsToATreatAndGetsAHeart()
+    {
+        var b = Make();
+        var treat = new Toy(ToyKind.Treat, 700, Bottom - 9, 0);
+        b.Target = treat;
+        Tick(b);
+        Assert.Equal(State.Run, b.State);
+        Assert.False(b.FacingLeft);
+        for (int i = 0; i < 100 && treat.Alive; i++) Tick(b);
+        Assert.False(treat.Alive);
+        Assert.Null(b.Target);
+        Assert.Equal(State.Love, b.State);
+        Assert.True(b.NameTicks > 0);
+        Assert.InRange(CenterX(b), 650, 750);
+    }
+
+    [Fact]
+    public void RunsLeftAndJumpsForABall()
+    {
+        var b = Make();
+        b.X = 800;
+        var ball = new Toy(ToyKind.Ball, 200, Bottom - 12, 0);
+        b.Target = ball;
+        Tick(b);
+        Assert.True(b.FacingLeft);
+        for (int i = 0; i < 100 && ball.Alive; i++) Tick(b);
+        Assert.False(ball.Alive);
+        Assert.Equal(State.Jump, b.State);
+    }
+
+    [Fact]
+    public void WakesUpForATreat()
+    {
+        var b = Make();
+        b.SetState(State.Sleep, Brain.Forever);
+        b.Target = new Toy(ToyKind.Treat, 600, Bottom - 9, 0);
+        Tick(b);
+        Assert.Equal(State.Run, b.State);
+    }
+
+    [Fact]
+    public void WaitsUnderAToyThatIsStillInTheAir()
+    {
+        var b = Make();
+        var treat = new Toy(ToyKind.Treat, 400, 100, 0);
+        b.Target = treat;
+        for (int i = 0; i < 100; i++) Tick(b);
+        Assert.True(treat.Alive);
+        Assert.Equal(State.Run, b.State);
+        Assert.InRange(CenterX(b), 350, 450);
+    }
+
+    [Fact]
+    public void ChasingIgnoresTheCursorSettling()
+    {
+        var b = Make();
+        b.Target = new Toy(ToyKind.Treat, 900, Bottom - 9, 0);
+        for (int i = 0; i < 20; i++) b.Tick(CenterX(b), Bottom - 30, Left, Right, Bottom); // a still cursor next to the dog
+        Assert.Equal(State.Run, b.State);
+    }
+
+    [Fact]
+    public void WithoutAToyNothingChanges()
+    {
+        var b = Make();
+        b.Target = new Toy(ToyKind.Treat, 700, Bottom - 9, 0) { Alive = false };
+        Tick(b);
+        Assert.Equal(State.Idle, b.State);
     }
 }

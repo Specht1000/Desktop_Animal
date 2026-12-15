@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 
-// pets.txt: one pet per line, name|breed|coat (shared by the Windows and the Mac/Linux apps)
+// pets.txt: one pet per line, name|breed|coat or name|breed|coat|hat (shared by the Windows and the Mac/Linux apps)
 static class PetFile
 {
     public static readonly Color[] NameColors = { Color.Orange, Color.DeepSkyBlue, Color.HotPink, Color.LimeGreen, Color.Gold, Color.Violet };
@@ -24,21 +24,23 @@ static class PetFile
 
     public static string FilePath { get { return Path.Combine(Folder, "pets.txt"); } }
 
-    // { name, breed, coat id }; lines of unknown breeds or in another format are skipped
+    // { name, breed, coat id, hat id }; lines of unknown breeds or in another format are skipped, an unknown hat becomes ""
     public static List<string[]> Parse(IEnumerable<string> lines, ICollection<string> breeds)
     {
         var pets = new List<string[]>();
         foreach (var line in lines)
         {
             var p = line.Split('|');
-            if (p.Length == 3 && breeds.Contains(p[1])) pets.Add(new[] { p[0], p[1], Breed.Get(p[1]).Find(p[2]).Id });
+            if ((p.Length != 3 && p.Length != 4) || !breeds.Contains(p[1])) continue;
+            var hat = p.Length == 4 ? Accessories.Find(p[3]) : null;
+            pets.Add(new[] { p[0], p[1], Breed.Get(p[1]).Find(p[2]).Id, hat == null ? "" : hat.Id });
         }
         return pets;
     }
 
-    public static string Line(string name, string breed, string coat)
+    public static string Line(string name, string breed, string coat, string hat = "")
     {
-        return name + "|" + breed + "|" + coat;
+        return name + "|" + breed + "|" + coat + (string.IsNullOrEmpty(hat) ? "" : "|" + hat);
     }
 
     public static string CleanName(string typed)

@@ -1,11 +1,13 @@
 using System.Collections.Generic;
+using System.Drawing;
+using System.Globalization;
 
 // a coat color: how to repaint the colored fur (and, if needed, the white fur) of a drawing
 class Coat
 {
     public readonly string Id;
     public readonly string Pt;
-    readonly string en;
+    public readonly string En;
     public float H, S, L = -1;          // fur: target hue, saturation and lightness (L < 0 = as drawn)
     public float WhiteS, WhiteL = -1;   // white areas (WhiteL < 0 = untouched)
     public float DarkH, DarkS, DarkL = -1; // only for the dachshund's dark body
@@ -15,10 +17,36 @@ class Coat
     {
         Id = id;
         Pt = pt;
-        this.en = en;
+        En = en;
     }
 
-    public string Name { get { return Lang.T(Pt, en); } }
+    public string Name { get { return Lang.T(Pt, En); } }
+
+    // "#RRGGBB" (exactly) becomes a coat with that fur color; anything else is null
+    public static Coat FromHex(string hex)
+    {
+        int rgb;
+        if (hex == null || hex.Length != 7 || hex[0] != '#') return null;
+        if (!int.TryParse(hex.Substring(1), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out rgb)) return null;
+        var color = Color.FromArgb(255, rgb >> 16 & 255, rgb >> 8 & 255, rgb & 255);
+        var id = "#" + rgb.ToString("X6");
+        return new Coat(id, id, id) { H = color.GetHue(), S = color.GetSaturation(), L = color.GetBrightness() };
+    }
+
+    static readonly string[] FurTones = { "#1A1A1A", "#3B2A20", "#5A3A22", "#7B4F2B", "#9C6B3A", "#B98B52", "#D2AE76", "#E8CFA0", "#F5E6C8", "#808080", "#B0B0B0", "#FFFFFF" };
+
+    // 5 rows of 12 colors for a picker: fur tones, then 12 hues at 4 lightnesses
+    public static string[] Swatches()
+    {
+        var l = new List<string>(FurTones);
+        foreach (float light in new[] { 0.30f, 0.45f, 0.60f, 0.78f })
+            for (int hue = 0; hue < 360; hue += 30)
+            {
+                var c = Recolor.FromHsl(hue, 0.65f, light);
+                l.Add("#" + (c.R << 16 | c.G << 8 | c.B).ToString("X6"));
+            }
+        return l.ToArray();
+    }
 }
 
 class Breed
@@ -37,7 +65,7 @@ class Breed
     {
         foreach (var c in Coats)
             if (c.Id == id || c.Pt == id) return c; // older saves stored the Portuguese name
-        return Coats[0];
+        return Coat.FromHex(id) ?? Coats[0];
     }
 
     static readonly Dictionary<string, Breed> Known = new Dictionary<string, Breed>

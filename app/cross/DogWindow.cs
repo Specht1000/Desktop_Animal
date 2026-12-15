@@ -16,23 +16,50 @@ class DogWindow : Window
     static readonly Typeface NameFace = new Typeface(FontFamily.Default, FontStyle.Normal, FontWeight.Bold);
 
     public string PetName;
-    public readonly string Breed, CoatId;
+    public readonly string Breed, CoatId, HatId;
+    public readonly System.Drawing.Color NameColor;
     public readonly Brain Brain;
     readonly Color nameColor;
     readonly Dictionary<string, Bitmap[]> frames = new Dictionary<string, Bitmap[]>();
+    readonly Dictionary<string, (int x, int top)[]> heads = new Dictionary<string, (int x, int top)[]>(); // per frame: where a hat goes
+    readonly Hat hat;
+    readonly Bitmap hatArt;
+    readonly int hatScale;
+    readonly double scale; // screen units per sprite pixel
 
-    public DogWindow(string petName, string breed, string coatId, System.Drawing.Color color, float startX)
+    public DogWindow(string petName, string breed, string coatId, string hatId, System.Drawing.Color color, float startX)
     {
         PetName = petName;
         Breed = breed;
         CoatId = coatId;
+        NameColor = color;
         nameColor = Color.FromRgb(color.R, color.G, color.B);
+        hat = Accessories.Find(hatId);
+        HatId = hat == null ? "" : hat.Id;
 
-        var standing = Sprites.Load(breed, "idle", coatId)[0];
-        var (top, bottom) = standing.OpaqueRows();
+        var loaded = new Dictionary<string, Frame[]>();
         foreach (var n in Brain.Animations)
-            frames[n] = Sprites.Load(breed, n, coatId).Select(f => f.ToBitmap()).ToArray();
-        Brain = new Brain(standing.Width, standing.Height, top, bottom, global::Breed.Get(breed).Height, n => frames[n].Length, Rng);
+        {
+            loaded[n] = Sprites.Load(breed, n, coatId);
+            frames[n] = loaded[n].Select(f => f.ToBitmap()).ToArray();
+        }
+        var standing = loaded["idle"][0];
+        var (top, bottom) = standing.OpaqueRows();
+        int dogHeight = global::Breed.Get(breed).Height, hatHeight = 0;
+        if (hat != null)
+        {
+            hatScale = Accessories.Scale(dogHeight, hat);
+            hatHeight = (hat.Art.Height - 2) * hatScale;
+            hatArt = new Frame { Width = hat.Art.Width, Height = hat.Art.Height, Pixels = hat.Art.Pixels }.ToBitmap();
+            foreach (var n in Brain.Animations)
+                heads[n] = loaded[n].Select(f =>
+                {
+                    Accessories.Anchor(f.Pixels, f.Width, f.Height, out int x, out int t);
+                    return (x, t);
+                }).ToArray();
+        }
+        Brain = new Brain(standing.Width, standing.Height, top, bottom, dogHeight, n => frames[n].Length, Rng, hatHeight);
+        scale = Brain.SpriteW / (double)standing.Width;
 
         SystemDecorations = SystemDecorations.None;
         Background = Brushes.Transparent;
@@ -58,6 +85,20 @@ class DogWindow : Window
         All.Add(this);
     }
 
+    public float X { get { return Brain.X; } }
+
+    public void MoveTo(float x)
+    {
+        Brain.X = x;
+        Position = ToDesktop(Brain.X, Brain.Y);
+    }
+
+    // shows the name and the heart, as after a click
+    public void ShowName()
+    {
+        Brain.NameTicks = 90;
+    }
+
     PixelPoint ToDesktop(float x, float y)
     {
         return new PixelPoint((int)(x * DesktopScaling), (int)(y * DesktopScaling));
@@ -76,6 +117,7 @@ class DogWindow : Window
         if (screen == null) return;
         var area = screen.WorkingArea;
         var cursor = GlobalCursor.Position;
+        Brain.Target = Toy.Nearest(Brain.X + Brain.WinW / 2);
         Brain.Tick(Logical(cursor.X), Logical(cursor.Y), (int)(area.X / s), (int)(area.Right / s), (int)(area.Bottom / s));
         Position = ToDesktop(Brain.X, Brain.Y);
         ((Control)Content).InvalidateVisual();
@@ -114,14 +156,6 @@ class DogWindow : Window
         base.OnClosing(e);
     }
 
-    // shows the new name right away, not only on the next click
-    public void Rename(string name)
-    {
-        PetName = name;
-        Title = name;
-        Brain.NameTicks = 90;
-    }
-
     public void Remove()
     {
         All.Remove(this);
@@ -142,11 +176,25 @@ class DogWindow : Window
             if (b.ShowZzz) DrawZzz(g);
 
             var image = dog.frames[b.Anim][b.FrameIndex];
-            var target = new Rect((b.WinW - b.SpriteW) / 2, Brain.Top, b.SpriteW, b.SpriteH);
+            var target = new Rect((b.WinW - b.SpriteW) / 2, b.Top, b.SpriteW, b.SpriteH);
             var flip = b.FacingLeft ? new Matrix(-1, 0, 0, 1, b.WinW, 0) : Matrix.Identity;
             using (g.PushTransform(flip))
-            using (g.PushRenderOptions(new RenderOptions { BitmapInterpolationMode = BitmapInterpolationMode.HighQuality }))
-                g.DrawImage(image, target);
+            {
+                using (g.PushRenderOptions(new RenderOptions { BitmapInterpolationMode = BitmapInterpolationMode.HighQuality }))
+                    g.DrawImage(image, target);
+                if (dog.hat != null) DrawHat(g);
+            }
+        }
+
+        // on the head of the current frame; drawn inside the flip, so it follows the dog
+        void DrawHat(DrawingContext g)
+        {
+            var b = dog.Brain;
+            var head = dog.heads[b.Anim][b.FrameIndex];
+            int w = dog.hat.Art.Width * dog.hatScale, h = dog.hat.Art.Height * dog.hatScale;
+            double x = (b.WinW - b.SpriteW) / 2.0 + head.x * dog.scale, y = b.Top + head.top * dog.scale;
+            using (g.PushRenderOptions(new RenderOptions { BitmapInterpolationMode = BitmapInterpolationMode.None }))
+                g.DrawImage(dog.hatArt, new Rect(Math.Round(x - w / 2.0), Math.Round(y - h + Accessories.Overlap(dog.hatScale)), w, h));
         }
 
         static FormattedText Text(string text, double size, IBrush brush)
@@ -190,7 +238,7 @@ class DogWindow : Window
             for (int z = 0; z <= count; z++)
             {
                 double zx = b.FacingLeft ? 20 - z * 8 : b.WinW - 40 + z * 8;
-                g.DrawText(Text("z", (8 + z * 2) * 1.33, brush), new Point(zx, b.HeadY + Brain.Top + 18 - z * 12));
+                g.DrawText(Text("z", (8 + z * 2) * 1.33, brush), new Point(zx, b.HeadY + b.Top + 18 - z * 12));
             }
         }
     }

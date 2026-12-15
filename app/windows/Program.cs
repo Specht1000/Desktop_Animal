@@ -29,9 +29,11 @@ static class Program
         bool hasSavedPets = PetStore.Load();
 
         var tray = new NotifyIcon { Text = "Desktop Animal", Visible = true };
-        using (var f = Sprites.Load("shihtzu", "idle", "gold_white")[0]) tray.Icon = Icon.FromHandle(f.GetHicon());
+        tray.Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); // the icon of the exe
         var menu = new ContextMenu();
         var choose = menu.MenuItems.Add("", (o, e) => OpenPicker());
+        var treat = menu.MenuItems.Add("", (o, e) => ToyForm.Drop(ToyKind.Treat));
+        var ball = menu.MenuItems.Add("", (o, e) => ToyForm.Drop(ToyKind.Ball));
         var quit = menu.MenuItems.Add("", (o, e) =>
         {
             tray.Visible = false;
@@ -40,6 +42,8 @@ static class Program
         menu.Popup += (o, e) =>
         {
             choose.Text = Lang.T("Escolher pet...", "Choose pet...");
+            treat.Text = Lang.T("Dar um petisco", "Give a treat");
+            ball.Text = Lang.T("Jogar uma bolinha", "Throw a ball");
             quit.Text = Lang.T("Sair", "Quit");
         };
         tray.ContextMenu = menu;
@@ -48,6 +52,7 @@ static class Program
         var timer = new System.Windows.Forms.Timer { Interval = 40 };
         timer.Tick += (o, e) =>
         {
+            foreach (var t in ToyForm.All.ToArray()) t.Tick();
             foreach (var d in Dog.All) d.Tick();
         };
         timer.Start();

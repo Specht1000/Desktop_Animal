@@ -19,7 +19,7 @@
 \tableofcontents
 
 \section{Overview}
-Desktop Animal puts little dogs on the desktop of Windows, Mac and Linux. They walk, run after the mouse, sleep, stretch and jump, and show their name with a heart when clicked. It is written in C\#: the Windows program uses Windows Forms with no external libraries, and the Mac and Linux program uses Avalonia. Both share the same logic and sprites, and all sprites are embedded in the executable. The interface is available in English and Brazilian Portuguese.
+Desktop Animal puts little dogs on the desktop of Windows, Mac and Linux. They walk, run after the mouse, sleep, stretch and jump, and show their name with a heart when clicked. It is written in C\#: the Windows program uses Windows Forms with no external libraries, and the Mac and Linux program uses Avalonia. Both share the same logic and sprites, and all sprites are embedded in the executable. The interface is available in English, Brazilian Portuguese, Spanish, French, German and Italian.
 
 Source code: \url{https://github.com/Specht1000/Desktop_Animal} (MIT license).
 
@@ -31,7 +31,7 @@ Source code: \url{https://github.com/Specht1000/Desktop_Animal} (MIT license).
 
 \section{Using the application}
 \subsection{Requirements and build}
-On Windows you need .NET Framework 4 (included in Windows 10 and 11). Run \texttt{build.bat}, then open \texttt{DesktopAnimal.exe}. The script uses the C\# compiler that ships with the framework (\texttt{csc.exe}, language version 5) and passes every file under \texttt{res/dog/} as an embedded resource.
+On Windows you need .NET Framework 4 (included in Windows 10 and 11). Run \texttt{build.bat}; it creates \texttt{DesktopAnimal.exe} and the installer \texttt{DesktopAnimalSetup.exe}, which installs for the current user (no administrator) with optional desktop and Start menu shortcuts and start with Windows. The script uses the C\# compiler that ships with the framework (\texttt{csc.exe}, language version 5) and passes every file under \texttt{res/dog/} as an embedded resource.
 
 On Mac and Linux, with the .NET 8 SDK:
 \begin{verbatim}
@@ -40,7 +40,7 @@ dotnet run --project app/cross -c Release
 There the picker also opens with a right-click on a dog, because some Linux desktops have no tray icon.
 
 \subsection{Choosing pets}
-On the first run Simba (Shih Tzu) and Luke (Pug) appear along with the picker window. Later, open it from the tray icon (double-click, or right-click and \emph{Choose pet}). Pick language, breed, color and a name of up to 12 characters, then press \emph{Put on desktop}. Pets can be renamed or removed from the list. Right-click the tray icon and choose \emph{Quit} to close.
+On the first run Simba (Shih Tzu) and Luke (Pug) appear along with the picker window. Later, open it from the tray icon (double-click, or right-click and \emph{Choose pet}). Pick language, breed, color, hat and a name of up to 12 characters, then press \emph{Put on desktop}. The last entry of the color list is \emph{Custom color}: a hex code (\texttt{\#RRGGBB}) or a click on a grid of 60 colors, which works with every breed. There are five hats: party hat, top hat, crown, Santa hat and straw hat. Selecting a pet in the list and pressing \emph{Update selected} changes its name and hat; pets can also be removed. Right-click the tray icon and choose \emph{Quit} to close.
 
 \begin{figure}[H]
 \centering
@@ -57,6 +57,8 @@ Click & Name and heart for about 3.6 s, with the affection animation \\
 Drag and release & The dog falls to the floor of the screen it is on \\
 Move the mouse nearby & The dog runs after it \\
 Move the mouse over a sleeping dog & It wakes up and stretches \\
+Tray menu, \emph{Give a treat} & A treat falls; the nearest dog runs to it, eats it and shows its name with a heart \\
+Tray menu, \emph{Throw a ball} & A ball bounces and rolls; the dogs chase it and jump to catch it \\
 \bottomrule
 \end{tabularx}
 
@@ -116,7 +118,9 @@ File & Responsibility \\
 \multicolumn{2}{l}{\emph{app/shared, used by every system}} \\
 \texttt{Brain.cs} & Behavior and animation of one dog, with no user interface \\
 \texttt{Coats.cs} & Breed and coat definitions \\
-\texttt{Recolor.cs} & Repaints one pixel for a coat \\
+\texttt{Recolor.cs} & Repaints one pixel for a coat, also for any hex color \\
+\texttt{Accessories.cs} & The hats, drawn in code, and where they go on a head \\
+\texttt{Toy.cs} & Treat and ball: art and physics \\
 \texttt{PetFile.cs} & Format and location of the saved pets \\
 \texttt{Lang.cs} & Current language and its persistence \\
 \midrule
@@ -124,10 +128,12 @@ File & Responsibility \\
 \texttt{Program.cs} & Entry point, tray icon and menu, 40 ms timer that updates every dog \\
 \texttt{Dog.cs} & One layered window per dog: drawing and mouse input \\
 \texttt{PickerForm.cs} & Window to add, rename and remove pets and to change the language \\
-\texttt{PetStore.cs}, \texttt{Sprites.cs} & Creating and saving dogs, loading frames \\
+\texttt{PetStore.cs}, \texttt{Sprites.cs} & Creating, updating and saving dogs, loading frames \\
+\texttt{ToyForm.cs}, \texttt{Layered.cs} & Window of a toy; per-pixel transparency shared with the dogs \\
 \midrule
 \multicolumn{2}{l}{\emph{app/cross: the same roles with Avalonia}} \\
 \texttt{Cursor.cs} & Mouse position on the desktop for each system \\
+\texttt{ToyWindow.cs} & Window of a toy \\
 \bottomrule
 \end{tabularx}
 
@@ -137,8 +143,8 @@ On Windows, each dog is a layered, always-on-top tool window sized for its breed
 \subsection{Saved data}
 Both files are in \texttt{\%AppData\%\textbackslash DesktopAnimal} on Windows, \texttt{\textasciitilde/.config/DesktopAnimal} on Linux and \texttt{\textasciitilde/Library/Application Support/DesktopAnimal} on Mac.
 \begin{itemize}
-\item \texttt{pets.txt}: one pet per line, \texttt{name|breed|coat}. Unknown breeds are skipped and unknown coats fall back to the original one.
-\item \texttt{lang.txt}: \texttt{pt} or \texttt{en}. Without the file, the display language of the system decides.
+\item \texttt{pets.txt}: one pet per line, \texttt{name|breed|coat} or \texttt{name|breed|coat|hat}. The coat is a color name or a hex code. Unknown breeds are skipped, unknown coats fall back to the original one and unknown hats are dropped.
+\item \texttt{lang.txt}: \texttt{pt}, \texttt{en}, \texttt{es}, \texttt{fr}, \texttt{de} or \texttt{it}. Without the file, the display language of the system decides.
 \end{itemize}
 
 \section{Behavior}
@@ -189,6 +195,11 @@ Events override the random choice:
 
 ``Nearby'' means within 200 px of the dog but more than 45 px away. A sleeping dog wakes when the moving cursor is within 70 px. While falling, the speed grows by 1.5 px per tick. The floor is the bottom of the working area of the monitor under the dog.
 
+\subsection{Treats, ball and hats}
+A toy is a small window that falls from the top of the work area. The ball bounces with a loss of 45\% at each bounce and rolls to a stop; a treat stays where it lands; a toy nobody takes goes away after 25 seconds. While a toy exists, the nearest dog runs to it, even if asleep, and ignores the mouse. It takes the toy when it is within 22 px horizontally and the toy is near the floor: a treat gives a heart, a ball a jump.
+
+A hat is a small picture drawn in code. For each frame the program finds the head as the highest point of the front 45\% of the drawing (the dogs face right) and puts the hat there, sunk by two pixels. The window grows by the height of the hat so that the name stays above it. In the frames where a dog rolls on its back the hat stays on top of the body.
+
 \section{Recoloring}
 Coats are not separate images. They are computed from the original drawing when the frames are loaded. For each pixel with hue $h$, saturation $s$ and lightness $v$:
 \begin{enumerate}
@@ -230,13 +241,16 @@ tools\Slicer.exe
 \end{enumerate}
 
 \section{Automated tests}
-\texttt{dotnet test tests} checks that every breed has every animation, that each coat matches a color reference taken from the Windows program, the saved pet format, and the behavior of a dog (click, drag and fall, chasing, waking up, screen edges and a long random run). \texttt{tests/linux.sh} also starts the program on a virtual screen. GitHub Actions runs the tests on Windows, Linux and macOS and builds the Mac and Linux programs.
+\texttt{dotnet test tests} runs 60 tests. They check that every breed has every animation, that each coat matches a color reference taken from the Windows program, hex colors, the translations, hats and their position on every frame, the toys and their physics, the saved pet format, and the behavior of a dog (click, drag and fall, chasing a toy, waking up, screen edges and a long random run). \texttt{tests/linux.sh} also starts the program on a virtual screen. GitHub Actions runs the tests on Windows, Linux and macOS and builds the Mac and Linux programs.
 
 \section{Known limitations}
 \begin{itemize}
 \item On Linux the empty area of a dog window also catches clicks, and transparency needs a compositor.
 \item Under Wayland the dogs may not see the mouse outside their own windows.
 \item The Mac and Linux program has not been tried by a person on a real desktop yet.
+\item Japanese, Chinese and Korean need a font with those characters.
+\item In the frames where a dog rolls on its back the hat floats on top of the body.
+\item The toy window of the Mac and Linux program catches clicks, the Windows one does not.
 \item The English bulldog has no sitting pose and lies down instead.
 \item Most sheets have no standing frame with closed eyes, so those breeds do not blink.
 \item German Shepherd, Shiba Inu and Pit Bull have no sitting or rolling poses: they lie down instead of sitting, and hop or bow when clicked.

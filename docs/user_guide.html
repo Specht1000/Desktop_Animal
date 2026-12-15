@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Desktop Animal — User Guide</title>
+<style>
+@page { size: A4; margin: 16mm 16mm 18mm; }
+*{box-sizing:border-box}
+body{font-family:"Segoe UI",Arial,sans-serif;font-size:10.5pt;line-height:1.5;color:#1d2433;margin:0}
+h1{font-size:30pt;color:#0b3a8f;margin:0 0 2pt;letter-spacing:-.5px}
+h2{font-size:15pt;color:#0b3a8f;margin:20pt 0 8pt;padding-bottom:3pt;border-bottom:2px solid #0b3a8f;break-after:avoid}
+h3{font-size:11pt;margin:12pt 0 4pt;break-after:avoid}
+p{margin:5pt 0} .sub{color:#4a5568;margin-bottom:10pt}
+img{image-rendering:pixelated}
+.hero{border-radius:12px;background:linear-gradient(180deg,#8fc3ff 0%,#cfe6ff 62%,#7bbf6a 62%,#5aa14d 100%);height:190px;position:relative;overflow:hidden;margin:8pt 0 4pt}
+.hero .row{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:space-around;align-items:flex-end;padding:0 18px}
+.hero img{height:auto}
+.cap{font-size:8.5pt;color:#5b6577;margin:3pt 0 10pt}
+table{width:100%;border-collapse:collapse;margin:6pt 0 8pt}tr{break-inside:avoid}
+th{background:#e8edf7;text-align:left;font-weight:600}
+th,td{border:1px solid #b8c2d6;padding:5pt 9pt;vertical-align:top}
+td:first-child{white-space:nowrap}
+.note{background:#fff4d6;border-left:4px solid #e0a800;padding:7pt 11pt;margin:8pt 0;break-inside:avoid}
+.tip{background:#e7f3ff;border-left:4px solid #1f6feb;padding:7pt 11pt;margin:8pt 0;break-inside:avoid}
+figure{margin:8pt 0;break-inside:avoid;text-align:center} figure img{max-width:100%}
+.shot{border:1px solid #c5cde0;border-radius:8px;box-shadow:0 2px 8px rgba(11,58,143,.15)}
+.strip{display:flex;justify-content:space-around;align-items:flex-end;background:#f2f6fc;border-radius:10px;padding:12px 6px 6px}
+.strip div{text-align:center;font-size:8.5pt;color:#4a5568} .strip img{display:block;margin:0 auto 4px}
+.two{display:flex;gap:18px;align-items:flex-start;break-inside:avoid} .two>*{flex:1} .two figure{align-self:flex-start}
+ol,ul{margin:4pt 0 4pt 18pt;padding:0} li{margin:2pt 0}
+kbd,code{font-family:Consolas,monospace;background:#eef2f9;border-radius:4px;padding:0 4px;font-size:9.5pt}
+.foot{font-size:8.5pt;color:#5b6577;margin-top:18pt}
+.shot-box{text-align:center;margin:8pt 0}</style></head><body>
+
+<h1>Desktop Animal</h1>
+<p class="sub">User guide. Little pixel-art dogs that live on your desktop: they walk, sleep, chase your mouse, eat treats and play with a ball.</p>
+<div class="hero"><div class="row">
+<img src="guide/hero_shihtzu.png" style="width:150px"><img src="guide/hero_corgi.png" style="width:115px"><img src="guide/hero_pug.png" style="width:120px"><img src="guide/hero_labrador.png" style="width:150px"><img src="guide/hero_beagle.png" style="width:125px">
+</div></div>
+<p class="cap">Your dogs live at the bottom of the screen, above the taskbar. Pick breed, color and hat.</p>
+
+<h2>1. Starting the app</h2>
+<table>
+<tr><th>System</th><th>How</th></tr>
+<tr><td>Windows</td><td>Open <code>DesktopAnimalSetup.exe</code>, choose your options and click <b>Install</b> (see below). Or run <code>build.bat</code> once to create the files yourself.</td></tr>
+<tr><td>Mac and Linux</td><td>Run <code>dotnet run --project app/cross -c Release</code> (needs the .NET 8 SDK), or use a single-file build from the GitHub Actions artifacts. On a downloaded file run <code>chmod +x DesktopAnimal</code>. On a Mac, if it is blocked, also run <code>xattr -d com.apple.quarantine DesktopAnimal</code>.</td></tr>
+</table>
+<h3>The Windows installer</h3>
+<div class="shot-box"><img class="shot" src="guide/setup.png" style="width:250px"></div>
+<table>
+<tr><th>Option</th><th>What it does</th></tr>
+<tr><td><b>Desktop shortcut</b></td><td>Puts an icon on your desktop</td></tr>
+<tr><td><b>Start menu shortcut</b></td><td>Adds it to the Start menu, so you can search for it</td></tr>
+<tr><td><b>Start with Windows</b></td><td>Opens the dogs every time you turn on the PC (off by default)</td></tr>
+<tr><td><b>Open when finished</b></td><td>Starts the app right after installing</td></tr>
+</table>
+<p>It installs just for you, so no administrator password is needed. To remove it, go to Windows <b>Settings → Apps</b>, find Desktop Animal and uninstall. Your pets are kept.</p>
+<p><b>First run:</b> Simba (a Shih Tzu) and Luke (a Pug) appear on your desktop, and the picker window opens so you can change them.</p>
+<p>Only one copy runs at a time. If you start it again, you get a message and the second copy closes.</p>
+
+<h2>2. The tray icon</h2>
+<p>The app lives in the system tray, next to the clock. On Windows you may need to click the small arrow to see it. Right-click the icon for the menu:</p>
+<table>
+<tr><th>Menu item</th><th>What it does</th></tr>
+<tr><td><b>Choose pet…</b></td><td>Opens the picker window (a double-click on the icon does the same)</td></tr>
+<tr><td><b>Give a treat</b></td><td>Drops a treat; the nearest dog runs to it and eats it</td></tr>
+<tr><td><b>Throw a ball</b></td><td>Drops a bouncing ball; the dogs chase it and jump to catch it</td></tr>
+<tr><td><b>Quit</b></td><td>Closes the app and all the dogs</td></tr>
+</table>
+<div class="tip">On Mac and Linux, if your desktop has no tray icon, <b>right-click a dog</b> to open the picker instead.</div>
+
+<h2>3. The picker window</h2>
+<p>Use it to add, change and remove pets. A live preview shows the dog as you change the options.</p>
+<table>
+<tr><th>Field</th><th>Meaning</th></tr>
+<tr><td><b>Language</b></td><td>English, Portuguese, Spanish, French, German or Italian. It is saved for next time.</td></tr>
+<tr><td><b>Animal</b></td><td>Dog (more animals may come later)</td></tr>
+<tr><td><b>Breed</b></td><td>19 breeds, from Shih Tzu to Dachshund</td></tr>
+<tr><td><b>Color</b></td><td>A ready-made coat for the breed, or <b>Custom color</b></td></tr>
+<tr><td><b>Hat</b></td><td>None, party hat, top hat, crown, Santa hat or straw hat</td></tr>
+<tr><td><b>Name</b></td><td>Up to 12 characters; it shows above the dog when you click it</td></tr>
+</table>
+
+<div class="two">
+<figure><img class="shot" src="guide/picker.png" style="width:215px"><div class="cap">Normal view</div></figure>
+<figure><img class="shot" src="guide/picker_custom.png" style="width:215px"><div class="cap">With a custom color (the hat, name, preview and buttons are below)</div></figure>
+</div>
+<h3>Adding a pet</h3>
+<p>Choose the options and click <b>Put on desktop</b>. You can add as many pets as you like. They are listed under <b>On the desktop now</b>.</p>
+
+<h3>Changing or removing a pet</h3>
+<ol>
+<li>Select the pet in the list. The fields fill in with its values.</li>
+<li>Change the <b>name</b> or the <b>hat</b> and click <b>Update selected</b> (or press <kbd>Enter</kbd>). The dog on the desktop changes at once and keeps its place.</li>
+<li>Or click <b>Remove selected</b> to take it off the desktop.</li>
+</ol>
+<p>Breed and color cannot be changed on an existing pet; remove it and add a new one.</p>
+
+<h3>Hats</h3>
+<div class="strip">
+<div><img src="guide/hat_party.png" style="width:120px">Party hat</div>
+<div><img src="guide/hat_tophat.png" style="width:110px">Top hat</div>
+<div><img src="guide/hat_crown.png" style="width:100px">Crown</div>
+<div><img src="guide/hat_santa.png" style="width:130px">Santa hat</div>
+<div><img src="guide/hat_straw.png" style="width:120px">Straw hat</div>
+</div>
+
+<h3>Custom color</h3>
+<p>Choose <b>Custom color</b> at the end of the Color list. Type a hex code such as <code>#3366CC</code> in the box, or click one of the 60 colors in the grid. Any color works with every breed.</p>
+<div class="strip">
+<div><img src="guide/col_0.png" style="width:90px">#3366CC</div>
+<div><img src="guide/col_1.png" style="width:90px">#E0457B</div>
+<div><img src="guide/col_2.png" style="width:90px">#2E9E4F</div>
+<div><img src="guide/col_3.png" style="width:90px">#8B5A2B</div>
+<div><img src="guide/col_4.png" style="width:90px">#FFFFFF</div>
+<div><img src="guide/col_5.png" style="width:90px">#222222</div>
+</div>
+
+<h2>4. Playing with your dogs</h2>
+<table>
+<tr><th>You do</th><th>The dog does</th></tr>
+<tr><td>Click it</td><td>Shows its name with a heart</td></tr>
+<tr><td>Drag it and let go</td><td>Falls to the floor and lands</td></tr>
+<tr><td>Move the mouse near it</td><td>Chases the cursor</td></tr>
+<tr><td>Move the mouse over a sleeping dog</td><td>Wakes up and stretches</td></tr>
+<tr><td>Give a treat</td><td>Runs to it, eats it, shows its name with a heart</td></tr>
+<tr><td>Throw a ball</td><td>Chases it and jumps to catch it</td></tr>
+</table>
+<p>Left alone, a dog will walk, sit, blink, stretch and eventually fall asleep.</p>
+
+<h2>5. Where your pets are saved</h2>
+<p>Your pets are saved automatically and come back the next time you open the app.</p>
+<table>
+<tr><th>System</th><th>Folder</th></tr>
+<tr><td>Windows</td><td><code>%AppData%\DesktopAnimal</code></td></tr>
+<tr><td>Linux</td><td><code>~/.config/DesktopAnimal</code></td></tr>
+<tr><td>Mac</td><td><code>~/Library/Application Support/DesktopAnimal</code></td></tr>
+</table>
+<p>The file <code>pets.txt</code> holds one pet per line as <code>name|breed|color|hat</code>.</p>
+<div class="note">To start from scratch, quit the app and delete <code>pets.txt</code>. The next run brings back Simba and Luke.</div>
+
+<h2>6. If something does not work</h2>
+<table>
+<tr><th style="width:38%">Problem</th><th>What to do</th></tr>
+<tr><td style="white-space:normal">I can't find the tray icon</td><td>On Windows click the small arrow next to the clock. On Linux some desktops have no tray; right-click a dog instead.</td></tr>
+<tr><td style="white-space:normal">Nothing happens when I start it a second time</td><td>That is on purpose: only one copy runs. Use the tray icon of the running one.</td></tr>
+<tr><td style="white-space:normal">The installer says Desktop Animal is running</td><td>Quit it from the tray icon (next to the clock) and run the installer again.</td></tr>
+<tr><td style="white-space:normal"><code>build.bat</code> says the exe is in use</td><td>The app is running. Quit it from the tray icon and build again.</td></tr>
+<tr><td style="white-space:normal">The dogs ignore my mouse on Linux</td><td>Under Wayland the app cannot see the mouse outside its own windows. Use an X11 session.</td></tr>
+<tr><td style="white-space:normal">On Linux the empty area around a dog catches clicks</td><td>Known limitation of the Linux version.</td></tr>
+<tr><td style="white-space:normal">The picker looks too tall on a small screen</td><td>It shrinks to fit the screen and gets a scroll bar.</td></tr>
+</table>
+
+<h2>7. Good to know</h2>
+<ul>
+<li>The whole interface, including breed and color names, is translated into English, Portuguese, Spanish, French, German and Italian.</li>
+<li>Hats are drawn on the head; in a few poses, such as rolling over, they float near the body.</li>
+<li>The Mac version is built and tested by the automated CI, but has had less hands-on use than Windows.</li>
+</ul>
+<p class="foot">Desktop Animal is open source (MIT license): github.com/Specht1000/Desktop_Animal</p>
+</body></html>

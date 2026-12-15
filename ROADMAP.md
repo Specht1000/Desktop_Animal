@@ -1,57 +1,69 @@
 # Próximos passos
 
-Anotações dos pedidos de 15/12/2026, com um plano curto para cada um e as respostas às perguntas.
+Anotações dos pedidos, com o que já foi feito e o que falta.
 
 ## Já feito
 
 - Código C# na pasta `app/` (`shared/` = lógica comum, `windows/` = app nativo, `cross/` = Mac e Linux).
 - Testes automatizados (`dotnet test tests`) e CI no GitHub para Windows, Linux e macOS.
 - Primeira abertura só com o Simba (Shih Tzu) e o Luke (Pug).
+- Só uma cópia do app aberta por vez.
+- **Cor livre:** na lista de cores, a última opção é "Cor personalizada", com um campo de código hex (`#RRGGBB`) e uma grade de 60 cores para clicar.
+- **Mais idiomas:** português, inglês, espanhol, francês, alemão e italiano.
+- **Chapéus:** festa, cartola, coroa, Papai Noel e palha. Dá para trocar o chapéu de um pet que já está na tela (**Atualizar selecionado**).
+- **Petiscos e bolinha:** no menu do ícone, "Dar um petisco" e "Jogar uma bolinha". O petisco cai do alto da tela, o cachorro mais próximo corre até ele, come e mostra o nome com um coração. A bolinha quica e rola, e o cachorro corre atrás e pula para pegá-la.
+
+- **Instalador (Windows):** `DesktopAnimalSetup.exe` instala sem administrador em `%LocalAppData%\Programs\DesktopAnimal`. A pessoa escolhe se quer atalho na área de trabalho, atalho no menu Iniciar, abrir junto com o Windows e abrir ao terminar. Também cria o item em "Aplicativos instalados" para desinstalar.
+- **Nomes de raças e cores traduzidos** nos seis idiomas.
+
+## Versão 2 (planejado)
+
+- **Comida e água:** uma tigela que o usuário coloca na tela (menu do ícone). Os cachorros vão até ela de vez em quando, comem ou bebem, e a tigela esvazia e pode ser enchida de novo. Mesma estrutura de `app/shared/Toy.cs` (um objeto na tela que o `Brain` procura) e animações novas de comer e beber, que precisam de sprites (veja a seção do artista).
+- **Brincadeira entre eles:** o `Brain` hoje só enxerga o mouse e os brinquedos. Precisa enxergar os outros cachorros: parar perto de outro, se cheirar, correr um atrás do outro (pega-pega) e dormir juntos. Comece pelo pega-pega e pelo dormir junto, que usam as animações que já existem.
+- **Reações:** reagir ao que o usuário faz, por exemplo ficar de olho quando o mouse fica parado em cima, dormir quando o computador fica um tempo sem uso, acordar com um barulho, comemorar quando o relógio bate uma hora cheia. Em Windows dá para ler o tempo sem uso com `GetLastInputInfo`.
+- **Outros pets:** gatos primeiro (a estrutura `res/<animal>/<raça>/` e o campo "Animal" da janela já existem), depois coelhos e passarinhos. Cada animal novo precisa das 12 animações em sprites; o comportamento pode ser o mesmo, com ajustes de velocidade.
 
 ## A fazer
 
-Ordem sugerida: do que dá mais resultado com menos trabalho para o mais trabalhoso.
-
-### 1. Cor livre (matriz de cores ou código hex)
-
-- Na janela de escolha: um botão "Personalizada", uma matriz de cores e um campo `#RRGGBB`.
-- A cor escolhida vira o H, S e L de um `Coat`; no `pets.txt` a pelagem passa a ser o próprio `#RRGGBB`.
-- Atenção: `Recolor.FromHsl` hoje só aceita matiz de 0 a 120 (tons de pelo). Para azul, rosa etc. precisa completar a conversão.
-- Raças com branco: decidir se haverá uma segunda cor para as manchas.
-
-### 2. Mais idiomas
-
-- Hoje os textos são pares `Lang.T("pt", "en")`. Trocar por uma tabela de textos por idioma, com o inglês como reserva.
-- Candidatos: espanhol, francês, alemão, italiano. Japonês e chinês precisam conferir a fonte no Linux.
-- Os nomes de raças e cores (`Coats.cs`) também entram na tabela.
-
-### 3. Acessórios (chapéus, óculos, laços)
-
-- Cada acessório é um PNG em `res/acc/`, desenhado por cima do cachorro.
-- O difícil é a posição da cabeça, que muda em cada quadro (deitado, pulando, rolando). Precisa de um ponto de ancoragem por quadro: calcular automaticamente e corrigir à mão onde ficar torto.
-- Começar com um chapéu e duas raças para ver se fica bom.
-
-### 4. Estilos de arte (realista, caricato, pixel art)
+### Estilos de arte (realista, caricato, pixel art)
 
 - Estrutura: `res/dog/<raça>/<estilo>/`, e um campo "Estilo" na janela de escolha.
-- Sobre gerar os desenhos: **nesta sessão não há gerador de pixel art**, então as folhas novas precisam vir de você, no mesmo formato (8 colunas, 6 linhas, fundo transparente, mesmas poses na mesma ordem).
+- **Nesta sessão não há gerador de pixel art**, então as folhas novas precisam vir de você, no mesmo formato (8 colunas, 6 linhas, fundo transparente, mesmas poses na mesma ordem).
 - Alternativa sem desenhos novos: um filtro "pixelado" (reduzir o tamanho e a paleta em tempo de execução). É rápido de fazer, mas não substitui pixel art feita à mão.
 - Ao pedir o estilo de um artista específico, prefira descrever o visual (paleta, contorno, tamanho do pixel) a copiar o trabalho de alguém.
 
-## Ideias para deixar mais legal
+### Chamar um artista ou ilustrador para os sprites
 
-- **Carinho e petiscos:** clicar com um osso, o cachorro vai até ele e come.
-- **Bolinha:** jogar uma bola e ele buscar.
-- **Interação entre eles:** dormir juntos, se cheirar, brincar de pega.
+Para o projeto crescer (outros estilos, gatos, mais raças, poses que faltam), o melhor caminho é contratar alguém que desenhe.
+
+- **Onde procurar:** comunidades de pixel art (Pixel Joint, r/PixelArt), itch.io (aba de artistas), Twitter/X e Bluesky com a hashtag #pixelart, ArtStation, Workana ou 99Freelas para quem quer trabalhar por encomenda no Brasil.
+- **O que enviar no briefing:**
+  - uma folha atual (por exemplo `tools/sheets/golden.png`) como exemplo do formato;
+  - a lista das 12 animações e quantos quadros cada uma precisa (o README tem a tabela);
+  - tamanho do desenho, fundo transparente, cachorro virado para a direita;
+  - as raças e os estilos desejados.
+- **Combinar por escrito:** preço por raça ou por folha, prazo, quantas revisões, quem fica com os direitos e se o artista pode ser creditado. Como o projeto é MIT e público, o artista precisa autorizar o uso dos desenhos no repositório (por exemplo, uma licença própria para a pasta `res/`).
+- **Dica:** peça primeiro uma raça de teste, para confirmar que a folha entra no cortador (`tools/Slicer.cs`) sem ajuste.
+
+### Melhorias nos chapéus
+
+- Nos quadros em que o cachorro rola de barriga para cima, o chapéu fica flutuando em cima do corpo. Dá para esconder o chapéu nesses quadros ou marcar a posição da cabeça à mão.
+- Mais acessórios: óculos, laços, gravatas. A mesma estrutura serve (`app/shared/Accessories.cs`).
+
+### Idiomas
+
+- Japonês, chinês e coreano precisam de uma fonte com esses caracteres (a fonte embutida no app de Mac e Linux não os tem).
+
+### Ideias para deixar mais legal
+
 - **Subir nas janelas:** andar em cima da barra de título das janelas abertas.
 - **Sons opcionais:** latido e ronco, desligados por padrão.
 - **Tamanho ajustável** e botão "esconder todos" para reuniões.
-- **Iniciar com o Windows** (caixinha nas opções).
-- **Gatos:** a estrutura `res/<animal>/<raça>/` já comporta.
+- Mais brinquedos (osso para roer, frisbee) e vários petiscos ao mesmo tempo.
 
 ## Como enviar o projeto ou usar em outro PC
 
-- **Windows:** basta copiar o `DesktopAnimal.exe` (cerca de 45 MB). Funciona no Windows 10 e 11 sem instalar nada. Como o arquivo não é assinado, o Windows pode mostrar o aviso do SmartScreen: "Mais informações" e depois "Executar assim mesmo". Envie só para quem confia em você.
+- **Windows:** mande o `DesktopAnimalSetup.exe` (cerca de 45 MB, gerado pelo `build.bat`): é só abrir, escolher os atalhos e clicar em Instalar. Se preferir, o `DesktopAnimal.exe` sozinho também funciona, sem instalar nada. Funciona no Windows 10 e 11. Como o arquivo não é assinado, o Windows pode mostrar o aviso do SmartScreen: "Mais informações" e depois "Executar assim mesmo". Envie só para quem confia em você.
 - **Para baixar de um site:** no GitHub, abra *Releases*, *Create a new release*, crie uma tag (por exemplo `v1.0`) e anexe os executáveis. O link da release é o que você compartilha.
 - **Mac e Linux:** os executáveis saem prontos em cada execução da aba *Actions* (seção *Artifacts*, precisa estar logado no GitHub). Para qualquer pessoa baixar, anexe-os na release também. As instruções de abertura estão no README.
 - **Quem quiser o código:** `git clone` e siga o README.

@@ -4,7 +4,6 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.Drawing.Text;
-using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 class Dog : Form
@@ -14,23 +13,44 @@ class Dog : Form
     static readonly Font NameFont = new Font("Segoe UI", 11, FontStyle.Bold);
 
     public string PetName;
-    public readonly string Breed, CoatId;
-    readonly Color nameColor;
+    public readonly string Breed, CoatId, HatId;
+    public readonly Color NameColor;
     readonly Dictionary<string, Bitmap[]> frames = new Dictionary<string, Bitmap[]>();
+    readonly Dictionary<string, Point[]> heads = new Dictionary<string, Point[]>(); // per frame: where a hat goes
+    readonly Hat hat;
+    readonly Bitmap hatArt;
+    readonly int hatScale;
+    readonly float scale; // screen pixels per sprite pixel
     readonly Brain brain;
 
-    public Dog(string petName, string breed, string coatId, Color nameColor, float startX)
+    public Dog(string petName, string breed, string coatId, string hatId, Color nameColor, float startX)
     {
         PetName = petName;
         Breed = breed;
         CoatId = coatId;
-        this.nameColor = nameColor;
+        NameColor = nameColor;
+        hat = Accessories.Find(hatId);
+        HatId = hat == null ? "" : hat.Id;
         foreach (var n in Brain.Animations)
             frames[n] = Sprites.Load(breed, n, coatId);
 
         var standing = frames["idle"][0];
         int top = OpaqueRow(standing, 0, 1), bottom = OpaqueRow(standing, standing.Height - 1, -1);
-        brain = new Brain(standing.Width, standing.Height, top, bottom, global::Breed.Get(breed).Height, n => frames[n].Length, Rng);
+        int dogHeight = global::Breed.Get(breed).Height, hatHeight = 0;
+        if (hat != null)
+        {
+            hatScale = Accessories.Scale(dogHeight, hat);
+            hatHeight = (hat.Art.Height - 2) * hatScale;
+            hatArt = Sprites.FromPixmap(hat.Art);
+            foreach (var n in Brain.Animations)
+            {
+                var list = new List<Point>();
+                foreach (var f in frames[n]) list.Add(Sprites.Head(f));
+                heads[n] = list.ToArray();
+            }
+        }
+        brain = new Brain(standing.Width, standing.Height, top, bottom, dogHeight, n => frames[n].Length, Rng, hatHeight);
+        scale = brain.SpriteW / (float)standing.Width;
 
         FormBorderStyle = FormBorderStyle.None;
         ShowInTaskbar = false;
@@ -72,10 +92,17 @@ class Dog : Form
         base.OnFormClosing(e);
     }
 
-    // shows the new name right away, not only on the next click
-    public void Rename(string name)
+    public float X { get { return brain.X; } }
+
+    public void MoveTo(float x)
     {
-        PetName = name;
+        brain.X = x;
+        Location = new Point((int)x, (int)brain.Y);
+    }
+
+    // shows the name and the heart, as after a click
+    public void ShowName()
+    {
         brain.NameTicks = 90;
     }
 
@@ -92,7 +119,7 @@ class Dog : Form
         get
         {
             var c = base.CreateParams;
-            c.ExStyle |= 0x80 | 0x8 | 0x80000; // toolwindow, topmost, layered
+            c.ExStyle |= Layered.ExStyle;
             return c;
         }
     }
@@ -101,18 +128,10 @@ class Dog : Form
     {
         var center = new Point((int)brain.X + brain.WinW / 2, (int)brain.Y + brain.WinH / 2);
         var area = Screen.FromPoint(center).WorkingArea;
+        brain.Target = Toy.Nearest(brain.X + brain.WinW / 2);
         brain.Tick(Cursor.Position.X, Cursor.Position.Y, area.Left, area.Right, area.Bottom);
         Render();
     }
-
-    [DllImport("user32.dll")] static extern bool UpdateLayeredWindow(IntPtr h, IntPtr d, ref Point p, ref Size sz, IntPtr sdc, ref Point sp, int k, ref Blend b, int f);
-    [DllImport("user32.dll")] static extern IntPtr GetDC(IntPtr h);
-    [DllImport("user32.dll")] static extern int ReleaseDC(IntPtr h, IntPtr d);
-    [DllImport("gdi32.dll")] static extern IntPtr CreateCompatibleDC(IntPtr d);
-    [DllImport("gdi32.dll")] static extern bool DeleteDC(IntPtr d);
-    [DllImport("gdi32.dll")] static extern IntPtr SelectObject(IntPtr d, IntPtr o);
-    [DllImport("gdi32.dll")] static extern bool DeleteObject(IntPtr o);
-    [StructLayout(LayoutKind.Sequential, Pack = 1)] struct Blend { public byte Op, Flags, Alpha, Format; }
 
     void Render()
     {
@@ -133,11 +152,23 @@ class Dog : Form
                     g.TranslateTransform(brain.WinW, 0);
                     g.ScaleTransform(-1, 1);
                 }
-                g.DrawImage(frames[brain.Anim][brain.FrameIndex], (brain.WinW - brain.SpriteW) / 2, Brain.Top, brain.SpriteW, brain.SpriteH);
+                g.DrawImage(frames[brain.Anim][brain.FrameIndex], (brain.WinW - brain.SpriteW) / 2, brain.Top, brain.SpriteW, brain.SpriteH);
+                if (hat != null) DrawHat(g);
                 g.Restore(saved);
             }
-            Present(bmp);
+            Layered.Present(this, bmp, (int)brain.X, (int)brain.Y);
         }
+    }
+
+    // on the head of the current frame; drawn inside the flip, so it follows the dog
+    void DrawHat(Graphics g)
+    {
+        var head = heads[brain.Anim][brain.FrameIndex];
+        int w = hat.Art.Width * hatScale, h = hat.Art.Height * hatScale;
+        float x = (brain.WinW - brain.SpriteW) / 2f + head.X * scale, y = brain.Top + head.Y * scale;
+        g.InterpolationMode = InterpolationMode.NearestNeighbor;
+        g.PixelOffsetMode = PixelOffsetMode.Half;
+        g.DrawImage(hatArt, new Rectangle((int)(x - w / 2f), (int)(y - h + Accessories.Overlap(hatScale)), w, h), 0, 0, hatArt.Width, hatArt.Height, GraphicsUnit.Pixel);
     }
 
     // outlined name with a heart beside it
@@ -149,7 +180,7 @@ class Dog : Form
         {
             path.AddString(PetName, NameFont.FontFamily, (int)FontStyle.Bold, 15, new PointF(tx, brain.HeadY + 4), StringFormat.GenericDefault);
             using (var p = new Pen(Color.FromArgb(230, 30, 30, 40), 3.5f) { LineJoin = LineJoin.Round }) g.DrawPath(p, path);
-            using (var b = new SolidBrush(nameColor)) g.FillPath(b, path);
+            using (var b = new SolidBrush(NameColor)) g.FillPath(b, path);
         }
         float hx = tx + size.Width + 2, hy = brain.HeadY + 8;
         using (var heart = new GraphicsPath())
@@ -172,24 +203,8 @@ class Dog : Form
             using (var b = new SolidBrush(Color.FromArgb(230, 245, 245, 255)))
             {
                 float zx = brain.FacingLeft ? 20 - z * 8 : brain.WinW - 40 + z * 8;
-                g.DrawString("z", font, b, zx, brain.HeadY + Brain.Top + 18 - z * 12);
+                g.DrawString("z", font, b, zx, brain.HeadY + brain.Top + 18 - z * 12);
             }
         }
-    }
-
-    // per-pixel transparent window
-    void Present(Bitmap bmp)
-    {
-        IntPtr screenDc = GetDC(IntPtr.Zero), memDc = CreateCompatibleDC(screenDc);
-        IntPtr hBitmap = bmp.GetHbitmap(Color.FromArgb(0)), old = SelectObject(memDc, hBitmap);
-        var position = new Point((int)brain.X, (int)brain.Y);
-        var size = new Size(brain.WinW, brain.WinH);
-        var source = new Point(0, 0);
-        var blend = new Blend { Op = 0, Flags = 0, Alpha = 255, Format = 1 };
-        UpdateLayeredWindow(Handle, screenDc, ref position, ref size, memDc, ref source, 0, ref blend, 2);
-        SelectObject(memDc, old);
-        DeleteObject(hBitmap);
-        DeleteDC(memDc);
-        ReleaseDC(IntPtr.Zero, screenDc);
     }
 }
