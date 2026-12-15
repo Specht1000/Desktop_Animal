@@ -1,0 +1,197 @@
+using System;
+
+// Behavior of one dog, with no UI, shared by the Windows and the Mac/Linux apps.
+// All coordinates are screen units chosen by the caller; x/y is the top-left corner of the dog's window.
+enum State { Idle, Blink, Sit, Walk, Run, Sleep, Stretch, Love, Jump, Fall, Land, Drag }
+
+class Brain
+{
+    public const int Top = 34; // room above the drawing for the name
+    public const int Forever = 999999;
+
+    public static readonly string[] Animations = { "idle", "blink", "sit", "walk", "run", "sleep", "stretch", "love", "jump", "fall", "land", "drag" };
+
+    // on-screen size of a frame, the dog's standing height and the empty space above its head
+    public readonly int SpriteW, SpriteH, DogH, HeadY, WinW, WinH;
+
+    public State State = State.Idle;
+    public string Anim = "idle";
+    public int FrameIndex; // which frame of Anim to draw
+    public int Ticks, NameTicks;
+    public float X, Y;
+    public bool FacingLeft;
+
+    readonly Func<string, int> frameCount;
+    readonly Random rng;
+    int frame, duration, stillTicks, lastCursorX, lastCursorY;
+    int dragX, dragY, pressX, pressY;
+    float fallSpeed;
+    bool pressed, dragging;
+
+    // frameW/H: size of the drawing; top/bottom: first and last row with something drawn in idle_0
+    public Brain(int frameW, int frameH, int top, int bottom, int dogHeight, Func<string, int> frameCount, Random rng)
+    {
+        this.frameCount = frameCount;
+        this.rng = rng;
+        DogH = dogHeight;
+        float scale = DogH / (float)(bottom - top + 1);
+        SpriteW = (int)Math.Round(frameW * scale);
+        SpriteH = (int)Math.Round(frameH * scale);
+        HeadY = (int)(top * scale);
+        WinW = Math.Max(SpriteW, 132) + 40; // 132: a 12-letter name must fit
+        WinH = SpriteH + Top;
+    }
+
+    public bool ShowZzz { get { return State == State.Sleep && frame >= frameCount("sleep") - 1; } }
+
+    public void SetState(State s, int length)
+    {
+        State = s;
+        duration = length;
+        Ticks = 0;
+        frame = 0;
+    }
+
+    // left button: localX/Y is the point inside the window
+    public void Press(int cursorX, int cursorY, int localX, int localY)
+    {
+        pressed = true;
+        dragging = false;
+        pressX = cursorX;
+        pressY = cursorY;
+        dragX = localX;
+        dragY = localY;
+    }
+
+    public void Move(int cursorX, int cursorY)
+    {
+        if (!pressed || dragging) return;
+        if (Math.Abs(cursorX - pressX) <= 5 && Math.Abs(cursorY - pressY) <= 5) return;
+        dragging = true;
+        SetState(State.Drag, Forever);
+    }
+
+    public void Release()
+    {
+        if (!pressed) return;
+        pressed = false;
+        if (dragging)
+        {
+            dragging = false;
+            fallSpeed = 0;
+            SetState(State.Fall, Forever);
+        }
+        else
+        {
+            // click: show name and heart
+            NameTicks = 90;
+            SetState(State.Love, 60);
+        }
+    }
+
+    public void Tick(int cursorX, int cursorY, int areaLeft, int areaRight, int areaBottom)
+    {
+        Ticks++;
+        if (NameTicks > 0) NameTicks--;
+        float floor = areaBottom - WinH;
+        bool cursorMoved = cursorX != lastCursorX || cursorY != lastCursorY;
+        lastCursorX = cursorX;
+        lastCursorY = cursorY;
+
+        if (State == State.Drag)
+        {
+            X = cursorX - dragX;
+            Y = cursorY - dragY;
+            if (cursorMoved) stillTicks = 0;
+            else stillTicks++;
+        }
+        else if (State == State.Fall)
+        {
+            fallSpeed += 1.5f;
+            Y += fallSpeed;
+            if (Y >= floor)
+            {
+                Y = floor;
+                SetState(State.Land, 16);
+            }
+        }
+        else
+        {
+            Y = floor;
+            float dx = cursorX - (X + WinW / 2), dy = cursorY - (Y + WinH - DogH / 2);
+            double dist = Math.Sqrt(dx * dx + dy * dy);
+            bool near = dist < 200;
+            if (State != State.Love && State != State.Land)
+            {
+                if (State == State.Sleep)
+                {
+                    if (dist < 70 && cursorMoved) SetState(State.Stretch, 36);
+                }
+                else if (near && cursorMoved && dist > 45)
+                {
+                    if (State != State.Run) SetState(State.Run, Forever);
+                    FacingLeft = dx < 0;
+                }
+                else if (State == State.Run && (!near || !cursorMoved || dist <= 45))
+                {
+                    SetState(State.Idle, 60 + rng.Next(80));
+                }
+            }
+            float speed = State == State.Walk ? 2.5f : State == State.Run ? 8f : 0;
+            X += FacingLeft ? -speed : speed;
+            if (X < areaLeft) { X = areaLeft; FacingLeft = false; }
+            if (X > areaRight - WinW) { X = areaRight - WinW; FacingLeft = true; }
+            if (Ticks > duration) PickNext();
+        }
+        Animate();
+    }
+
+    void Animate()
+    {
+        int delay;
+        switch (State)
+        {
+            case State.Walk: delay = 3; break;
+            case State.Run: delay = 2; break;
+            case State.Idle: delay = 5; break;
+            case State.Blink: delay = 4; break;
+            case State.Sit: delay = 6; break;
+            case State.Sleep: delay = 8; break;
+            case State.Stretch: delay = 6; break;
+            case State.Love: delay = 5; break;
+            case State.Jump: delay = 3; break;
+            case State.Fall: delay = 3; break;
+            case State.Land: delay = 4; break;
+            default: delay = 3; break;
+        }
+        Anim = Animations[(int)State]; // same order as State
+        if (Ticks % delay == 0 && !(State == State.Drag && stillTicks > 2)) frame++;
+
+        int n = frameCount(Anim);
+        if (State == State.Sit || State == State.Stretch || State == State.Fall || State == State.Land || State == State.Love)
+            FrameIndex = Math.Min(n - 1, frame); // plays once
+        else if (State == State.Sleep)
+            FrameIndex = frame < n - 1 ? frame : n - 2 + frame % 2; // ends alternating the last two
+        else
+            FrameIndex = frame % n;
+    }
+
+    void PickNext()
+    {
+        if (State == State.Stretch || State == State.Land)
+        {
+            SetState(State.Idle, 60);
+            return;
+        }
+        int r = rng.Next(100);
+        FacingLeft = rng.Next(2) == 0;
+        if (r < 30) SetState(State.Walk, 80 + rng.Next(150));
+        else if (r < 40) SetState(State.Run, 25 + rng.Next(25));
+        else if (r < 55) SetState(State.Idle, 60 + rng.Next(80));
+        else if (r < 63) SetState(State.Blink, 24);
+        else if (r < 75) SetState(State.Sit, 80 + rng.Next(100));
+        else if (r < 85) SetState(State.Sleep, 300 + rng.Next(500));
+        else if (r < 92) SetState(State.Stretch, 36);
+        else SetState(State.Jump, 21);
+    }
+}

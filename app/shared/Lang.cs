@@ -1,11 +1,10 @@
-using System;
 using System.Globalization;
 using System.IO;
 
 // Brazilian Portuguese or English; the choice is saved in %AppData%\DesktopAnimal\lang.txt
 static class Lang
 {
-    static readonly string FilePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "DesktopAnimal", "lang.txt");
+    static readonly string FilePath = Path.Combine(PetFile.Folder, "lang.txt");
 
     public static bool English = Read();
 

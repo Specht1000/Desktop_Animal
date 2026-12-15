@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Native Windows build
+        shell: cmd
+        run: build.bat < NUL && if not exist DesktopAnimal.exe exit /b 1
+      - name: Tests
+        run: dotnet test tests
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Install virtual screen
+        run: sudo apt-get update && sudo apt-get install -y xvfb imagemagick libx11-6 libice6 libsm6 libfontconfig1
+      - name: Tests and smoke run
+        run: sh tests/linux.sh smoke
+      - name: Publish
+        run: dotnet publish app/cross -c Release -r linux-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: DesktopAnimal-linux-x64
+          path: |
+            out/DesktopAnimal
+            smoke
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Tests
+        run: dotnet test tests
+      - name: Smoke run
+        run: |
+          dotnet build app/cross -c Release
+          DESKTOPANIMAL_DATA="$(mktemp -d)" dotnet app/cross/bin/Release/net8.0/DesktopAnimal.dll --smoke smoke
+      - name: Publish
+        run: |
+          for arch in arm64 x64; do
+            dotnet publish app/cross -c Release -r osx-$arch --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o out/$arch
+            mv out/$arch/DesktopAnimal out/DesktopAnimal-$arch
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: DesktopAnimal-macos
+          path: |
+            out/DesktopAnimal-arm64
+            out/DesktopAnimal-x64
+            smoke

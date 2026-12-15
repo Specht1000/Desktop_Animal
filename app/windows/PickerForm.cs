@@ -162,7 +162,7 @@ class PickerForm : Form
 
     string TypedName()
     {
-        return nameBox.Text.Replace("|", "").Trim();
+        return PetFile.CleanName(nameBox.Text);
     }
 
     void AddPet()

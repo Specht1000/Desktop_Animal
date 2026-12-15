@@ -1,55 +1,9 @@
 using System;
-using System.Collections.Generic;
 using System.Drawing;
-using System.Drawing.Imaging;
-using System.Reflection;
-using System.Runtime.InteropServices;
 
-// sprites embedded in the exe: <breed>_<animation>_<frame>.png
-static class Sprites
+// repaints one pixel; shared by the Windows and the Mac/Linux apps
+static class Recolor
 {
-    public static List<string> Breeds()
-    {
-        const string suffix = "_idle_0.png";
-        var l = new List<string>();
-        foreach (var n in Assembly.GetExecutingAssembly().GetManifestResourceNames())
-            if (n.EndsWith(suffix)) l.Add(n.Substring(0, n.Length - suffix.Length));
-        l.Sort();
-        return l;
-    }
-
-    public static Bitmap[] Load(string breedId, string anim, string coatId)
-    {
-        var assembly = Assembly.GetExecutingAssembly();
-        var breed = Breed.Get(breedId);
-        var coat = breed.Find(coatId);
-        var l = new List<Bitmap>();
-        for (int i = 0; ; i++)
-        {
-            using (var s = assembly.GetManifestResourceStream(breedId + "_" + anim + "_" + i + ".png"))
-            {
-                if (s == null) break;
-                using (var source = new Bitmap(s))
-                {
-                    var b = new Bitmap(source); // 32bpp copy, independent from the stream
-                    if (coat != breed.Coats[0]) Recolor(b, breed, coat);
-                    l.Add(b);
-                }
-            }
-        }
-        return l.ToArray();
-    }
-
-    static void Recolor(Bitmap b, Breed breed, Coat coat)
-    {
-        var data = b.LockBits(new Rectangle(0, 0, b.Width, b.Height), ImageLockMode.ReadWrite, PixelFormat.Format32bppArgb);
-        var px = new int[b.Width * b.Height];
-        Marshal.Copy(data.Scan0, px, 0, px.Length);
-        for (int i = 0; i < px.Length; i++) px[i] = Tint(px[i], breed, coat);
-        Marshal.Copy(px, 0, data.Scan0, px.Length);
-        b.UnlockBits(data);
-    }
-
     // 0 below "from", 1 above "to", linear in between
     static float Ramp(float v, float from, float to)
     {
@@ -67,7 +21,7 @@ static class Sprites
 
     // only changes fur tones (orange/beige/brown, or grey for GrayFur breeds); collar, bandana, tongue and eyes stay.
     // Transitions are gradual so the drawing does not get blotchy.
-    static int Tint(int argb, Breed breed, Coat coat)
+    public static int Tint(int argb, Breed breed, Coat coat)
     {
         var c = Color.FromArgb(argb);
         if (c.A == 0) return argb;

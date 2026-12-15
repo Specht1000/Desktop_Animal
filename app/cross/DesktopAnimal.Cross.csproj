@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Mac and Linux app. It also runs on Windows, but there build.bat makes the native one. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>DesktopAnimal</AssemblyName>
+    <Nullable>disable</Nullable>
+    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+    <RollForward>Major</RollForward>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.3.*" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.*" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.*" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.*" />
+  </ItemGroup>
+
+  <!-- the same logic the Windows app compiles -->
+  <ItemGroup>
+    <Compile Include="..\shared\*.cs" />
+    <EmbeddedResource Include="..\..\res\dog\**\*.png" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+    <InternalsVisibleTo Include="DesktopAnimal.Tests" />
+  </ItemGroup>
+
+</Project>
