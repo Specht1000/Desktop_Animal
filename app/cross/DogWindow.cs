@@ -113,12 +113,11 @@ class DogWindow : Window
     {
         double s = DesktopScaling;
         var center = ToDesktop(Brain.X + Brain.WinW / 2, Brain.Y + Brain.WinH / 2);
-        var screen = Screens.ScreenFromPoint(center) ?? Screens.Primary ?? Screens.All.FirstOrDefault();
-        if (screen == null) return;
-        var area = screen.WorkingArea;
+        int left, right, bottom;
+        if (!Desk.Area(Screens, center, s, out left, out right, out bottom)) return;
         var cursor = GlobalCursor.Position;
-        Brain.Target = Toy.Nearest(Brain.X + Brain.WinW / 2);
-        Brain.Tick(Logical(cursor.X), Logical(cursor.Y), (int)(area.X / s), (int)(area.Right / s), (int)(area.Bottom / s));
+        Brain.Target = Toy.Nearest(Brain.X + Brain.WinW / 2, bottom);
+        Brain.Tick(Logical(cursor.X), Logical(cursor.Y), left, right, bottom);
         Position = ToDesktop(Brain.X, Brain.Y);
         ((Control)Content).InvalidateVisual();
     }
@@ -241,5 +240,28 @@ class DogWindow : Window
                 g.DrawText(Text("z", (8 + z * 2) * 1.33, brush), new Point(zx, b.HeadY + b.Top + 18 - z * 12));
             }
         }
+    }
+}
+
+// the floor and the walls for something at a desktop point: its screen, widened over the screens next to it (logical units)
+static class Desk
+{
+    public static bool Area(Screens screens, PixelPoint point, double scale, out int left, out int right, out int bottom)
+    {
+        left = right = bottom = 0;
+        var all = screens.All;
+        var here = screens.ScreenFromPoint(point) ?? screens.Primary ?? all.FirstOrDefault();
+        if (here == null) return false;
+        var areas = new System.Drawing.Rectangle[all.Count];
+        int current = 0;
+        for (int i = 0; i < areas.Length; i++)
+        {
+            var a = all[i].WorkingArea;
+            areas[i] = new System.Drawing.Rectangle((int)(a.X / scale), (int)(a.Y / scale), (int)(a.Width / scale), (int)(a.Height / scale));
+            if (a == here.WorkingArea) current = i;
+        }
+        Brain.Span(areas, current, out left, out right);
+        bottom = areas[current].Bottom;
+        return true;
     }
 }

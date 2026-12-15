@@ -68,7 +68,7 @@ Double-click the tray icon (next to the clock), or right-click it and select **C
 
 The last entry of the color list is **Custom color**: type a hex code (`#RRGGBB`) or click one of the 60 colors of the grid. Any color works with every breed.
 
-Pick a hat (party hat, top hat, crown, Santa hat or straw hat), type the pet's name (up to 12 characters) and click **Put on desktop**. You can add several. Select a pet in the list to change its name or hat with **Update selected** (or remove it).
+Pick a hat (party hat, top hat, crown, Santa hat or straw hat), type the pet's name (up to 12 characters) and click **Put on desktop**. You can add several (up to 12). Select a pet in the list to change its name or hat with **Update selected** (or remove it).
 
 Your pets are saved in `pets.txt` (`%AppData%\DesktopAnimal` on Windows, `~/.config/DesktopAnimal` on Linux, `~/Library/Application Support/DesktopAnimal` on Mac) and come back next time.
 
@@ -79,6 +79,7 @@ Your pets are saved in `pets.txt` (`%AppData%\DesktopAnimal` on Windows, `~/.con
 | Click | Shows the name with a heart |
 | Drag and drop | Falls to the floor |
 | Move the mouse nearby | Chases it |
+| Walk to the edge of a screen | With two or more screens side by side, it walks over to the next one |
 | Move the mouse over a sleeping dog | Wakes up and stretches |
 | Tray icon → **Give a treat** | A treat falls; the nearest dog runs to it, eats it and shows its name with a heart |
 | Tray icon → **Throw a ball** | A ball bounces and rolls; the dogs chase it and jump to catch it |

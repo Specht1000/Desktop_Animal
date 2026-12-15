@@ -246,6 +246,7 @@ class PickerForm : Form
 
     void AddPet()
     {
+        if (Dog.All.Count >= PetFile.MaxPets) return;
         var name = TypedName();
         if (name.Length == 0) name = SelectedBreed.Name;
         PetStore.Add(name, breeds[breedBox.SelectedIndex], SelectedCoat, SelectedHat);
@@ -258,6 +259,9 @@ class PickerForm : Form
     {
         petList.Items.Clear();
         AcceptButton = addButton;
+        bool full = Dog.All.Count >= PetFile.MaxPets;
+        addButton.Enabled = !full;
+        addButton.Text = full ? string.Format(Lang.T("Limite de pets atingido ({0})", "Pet limit reached ({0})"), PetFile.MaxPets) : Lang.T("Colocar no desktop", "Put on desktop");
         foreach (var d in Dog.All)
         {
             var b = Breed.Get(d.Breed);

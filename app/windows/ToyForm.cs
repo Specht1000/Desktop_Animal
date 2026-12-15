@@ -48,8 +48,9 @@ class ToyForm : Form
 
     public void Tick()
     {
-        var area = Screen.FromPoint(new Point((int)toy.X, (int)toy.Y)).WorkingArea;
-        if (toy.Alive) toy.Tick(area.Left, area.Right, area.Bottom);
+        int left, right, bottom;
+        Desk.Area(new Point((int)toy.X, (int)toy.Y), out left, out right, out bottom);
+        if (toy.Alive) toy.Tick(left, right, bottom);
         if (!toy.Alive)
         {
             All.Remove(this);

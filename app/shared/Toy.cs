@@ -58,15 +58,15 @@ class Toy
         return toy;
     }
 
-    public static Toy Nearest(float x)
+    // the nearest toy a dog standing on floorY can get to; a toy on a screen far above or below is out of reach
+    // shortcut: "far" is a fixed band (500 above to 300 below the floor), enough for normal screen layouts.
+    public static Toy Nearest(float x, float floorY)
     {
         Toy best = null;
         foreach (var t in All)
-            if (t.Alive && (best == null || Math.Abs(t.X - x) < Math.Abs(best.X - x))) best = t;
+            if (t.Alive && t.Y > floorY - 500 && t.Y < floorY + 300 && (best == null || Math.Abs(t.X - x) < Math.Abs(best.X - x))) best = t;
         return best;
     }
-
-    public bool OnFloor(int floorY) { return Y >= floorY - Radius - 1; }
 
     public void Tick(int areaLeft, int areaRight, int floorY)
     {

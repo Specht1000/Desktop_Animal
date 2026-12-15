@@ -71,8 +71,7 @@ class App : Application
 
     public static void Save()
     {
-        Directory.CreateDirectory(PetFile.Folder);
-        File.WriteAllLines(PetFile.FilePath, DogWindow.All.Select(d => PetFile.Line(d.PetName, d.Breed, d.CoatId, d.HatId)));
+        PetFile.Save(DogWindow.All.Select(d => PetFile.Line(d.PetName, d.Breed, d.CoatId, d.HatId)));
     }
 
     public static void OpenPicker()

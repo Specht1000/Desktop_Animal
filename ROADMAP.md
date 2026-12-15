@@ -15,6 +15,8 @@ Anotações dos pedidos, com o que já foi feito e o que falta.
 
 - **Instalador (Windows):** `DesktopAnimalSetup.exe` instala sem administrador em `%LocalAppData%\Programs\DesktopAnimal`. A pessoa escolhe se quer atalho na área de trabalho, atalho no menu Iniciar, abrir junto com o Windows e abrir ao terminar. Também cria o item em "Aplicativos instalados" para desinstalar.
 - **Nomes de raças e cores traduzidos** nos seis idiomas.
+- **Limite de 12 pets** na tela (cada um guarda cerca de 9 MB de quadros), e cachorros parados não são redesenhados.
+- **Várias telas:** os cachorros (e a bolinha) atravessam de uma tela para a outra quando as telas se encostam de lado. Se as telas têm alturas diferentes, o cachorro "sobe" ou "desce" para o chão da tela em que entrou.
 
 ## Versão 2 (planejado)
 
@@ -44,6 +46,14 @@ Para o projeto crescer (outros estilos, gatos, mais raças, poses que faltam), o
   - as raças e os estilos desejados.
 - **Combinar por escrito:** preço por raça ou por folha, prazo, quantas revisões, quem fica com os direitos e se o artista pode ser creditado. Como o projeto é MIT e público, o artista precisa autorizar o uso dos desenhos no repositório (por exemplo, uma licença própria para a pasta `res/`).
 - **Dica:** peça primeiro uma raça de teste, para confirmar que a folha entra no cortador (`tools/Slicer.cs`) sem ajuste.
+
+### Apoiar na parede (precisa de sprite novo)
+
+Quando o cachorro chega na borda de uma tela que não tem outra ao lado, ele poderia parar e se apoiar na parede com as patinhas.
+
+- **Precisa de desenho:** uma animação nova por raça (por exemplo `wall`, virado para a parede, de pé com as patas dianteiras no alto). Mande para o artista junto com as outras poses que faltam.
+- **Código:** estado novo `Wall` no `Brain` (hoje ele só vira de lado ao bater na borda, em `Tick`), tocar a animação ao chegar na borda quando não há tela vizinha (`Brain.Span` já diz onde estão as paredes) e acrescentar `wall` na lista de animações obrigatórias do README e do `tools/Slicer.cs`.
+- **Atenção:** a janela do cachorro é virada para a esquerda ou para a direita, então a pose precisa ficar certa nos dois lados.
 
 ### Melhorias nos chapéus
 

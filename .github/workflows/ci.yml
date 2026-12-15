@@ -14,7 +14,18 @@ jobs:
           dotnet-version: 8.0.x
       - name: Native Windows build
         shell: cmd
-        run: build.bat < NUL && if not exist DesktopAnimal.exe exit /b 1
+        run: build.bat < NUL && if not exist DesktopAnimal.exe exit /b 1 && if not exist DesktopAnimalSetup.exe exit /b 1
+      - name: Installer and uninstaller
+        shell: pwsh
+        run: |
+          if (-not (Test-Path DesktopAnimalSetup.exe)) { throw "no installer" }
+          $env:DESKTOPANIMAL_INSTALL = Join-Path $env:RUNNER_TEMP "inst"
+          $p = Start-Process .\DesktopAnimalSetup.exe "/silent" -Wait -PassThru
+          if ($p.ExitCode -ne 0 -or -not (Test-Path "$env:DESKTOPANIMAL_INSTALL\DesktopAnimal.exe") -or -not (Test-Path "$env:DESKTOPANIMAL_INSTALL\Uninstall.exe")) { throw "install failed" }
+          if (-not (Test-Path HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\DesktopAnimal)) { throw "no uninstall entry" }
+          $p = Start-Process "$env:DESKTOPANIMAL_INSTALL\Uninstall.exe" "/silent" -Wait -PassThru
+          Start-Sleep 6   # the uninstaller deletes itself a moment after it exits
+          if ($p.ExitCode -ne 0 -or (Test-Path $env:DESKTOPANIMAL_INSTALL) -or (Test-Path HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\DesktopAnimal)) { throw "uninstall failed" }
       - name: Tests
         run: dotnet test tests
 

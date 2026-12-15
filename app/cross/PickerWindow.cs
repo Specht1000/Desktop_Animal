@@ -119,6 +119,7 @@ class PickerWindow : Window
         addButton.IsDefault = true;
         addButton.Click += (s, e) =>
         {
+            if (DogWindow.All.Count >= PetFile.MaxPets) return;
             var name = PetFile.CleanName(nameBox.Text);
             if (name.Length == 0) name = SelectedBreed.Name;
             App.Add(name, breeds[breedBox.SelectedIndex], SelectedCoat, SelectedHat);
@@ -214,6 +215,9 @@ class PickerWindow : Window
 
     public void RefreshList()
     {
+        bool full = DogWindow.All.Count >= PetFile.MaxPets;
+        addButton.IsEnabled = !full;
+        addButton.Content = full ? string.Format(Lang.T("Limite de pets atingido ({0})", "Pet limit reached ({0})"), PetFile.MaxPets) : Lang.T("Colocar no desktop", "Put on desktop");
         petList.ItemsSource = DogWindow.All.Select(d =>
         {
             var b = Breed.Get(d.Breed);

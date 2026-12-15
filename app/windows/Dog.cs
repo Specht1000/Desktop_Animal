@@ -11,6 +11,8 @@ class Dog : Form
     public static List<Dog> All = new List<Dog>();
     static readonly Random Rng = new Random();
     static readonly Font NameFont = new Font("Segoe UI", 11, FontStyle.Bold);
+    static readonly Font[] ZFonts = { new Font("Segoe UI", 8, FontStyle.Bold), new Font("Segoe UI", 10, FontStyle.Bold), new Font("Segoe UI", 12, FontStyle.Bold) };
+    static readonly SolidBrush ZBrush = new SolidBrush(Color.FromArgb(230, 245, 245, 255));
 
     public string PetName;
     public readonly string Breed, CoatId, HatId;
@@ -22,6 +24,9 @@ class Dog : Form
     readonly int hatScale;
     readonly float scale; // screen pixels per sprite pixel
     readonly Brain brain;
+    int lastX = int.MinValue, lastY, lastFrame, lastZ; // what was drawn last
+    string lastAnim;
+    bool lastFacing, lastName;
 
     public Dog(string petName, string breed, string coatId, string hatId, Color nameColor, float startX)
     {
@@ -127,9 +132,17 @@ class Dog : Form
     public void Tick()
     {
         var center = new Point((int)brain.X + brain.WinW / 2, (int)brain.Y + brain.WinH / 2);
-        var area = Screen.FromPoint(center).WorkingArea;
-        brain.Target = Toy.Nearest(brain.X + brain.WinW / 2);
-        brain.Tick(Cursor.Position.X, Cursor.Position.Y, area.Left, area.Right, area.Bottom);
+        int left, right, bottom;
+        Desk.Area(center, out left, out right, out bottom);
+        brain.Target = Toy.Nearest(brain.X + brain.WinW / 2, bottom);
+        brain.Tick(Cursor.Position.X, Cursor.Position.Y, left, right, bottom);
+        // a sleeping or sitting dog looks the same as a moment ago: nothing to redraw
+        int z = brain.ShowZzz ? (brain.Ticks / 10) % 3 : -1;
+        bool name = brain.NameTicks > 0;
+        if ((int)brain.X == lastX && (int)brain.Y == lastY && brain.Anim == lastAnim && brain.FrameIndex == lastFrame
+            && brain.FacingLeft == lastFacing && name == lastName && z == lastZ) return;
+        lastX = (int)brain.X; lastY = (int)brain.Y; lastAnim = brain.Anim; lastFrame = brain.FrameIndex;
+        lastFacing = brain.FacingLeft; lastName = name; lastZ = z;
         Render();
     }
 
@@ -199,12 +212,8 @@ class Dog : Form
         int count = (brain.Ticks / 10) % 3;
         for (int z = 0; z <= count; z++)
         {
-            using (var font = new Font("Segoe UI", 8 + z * 2, FontStyle.Bold))
-            using (var b = new SolidBrush(Color.FromArgb(230, 245, 245, 255)))
-            {
-                float zx = brain.FacingLeft ? 20 - z * 8 : brain.WinW - 40 + z * 8;
-                g.DrawString("z", font, b, zx, brain.HeadY + brain.Top + 18 - z * 12);
-            }
+            float zx = brain.FacingLeft ? 20 - z * 8 : brain.WinW - 40 + z * 8;
+            g.DrawString("z", ZFonts[z], ZBrush, zx, brain.HeadY + brain.Top + 18 - z * 12);
         }
     }
 }

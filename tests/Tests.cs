@@ -81,6 +81,28 @@ public class PetFileTests
     static readonly string[] Known = { "shihtzu", "pug" };
 
     [Fact]
+    public void NoMoreThanTheLimitIsLoaded()
+    {
+        var lines = Enumerable.Repeat("Rex|pug|fawn", PetFile.MaxPets + 5);
+        Assert.Equal(PetFile.MaxPets, PetFile.Parse(lines, Known).Count);
+    }
+
+    [Fact]
+    public void SaveReplacesTheFileAndLeavesNoTemporaryOne()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "da-save-" + Guid.NewGuid());
+        var file = Path.Combine(folder, "pets.txt");
+        try
+        {
+            PetFile.Save(file, new[] { "A|pug|fawn" });
+            PetFile.Save(file, new[] { "B|pug|fawn", "C|pug|fawn" });
+            Assert.Equal(new[] { "B|pug|fawn", "C|pug|fawn" }, File.ReadAllLines(file));
+            Assert.False(File.Exists(file + ".tmp"));
+        }
+        finally { Directory.Delete(folder, true); }
+    }
+
+    [Fact]
     public void FirstRunHasOnlySimbaAndLuke()
     {
         var pets = PetFile.Parse(PetFile.Defaults, Sprites.Breeds());
@@ -426,7 +448,7 @@ public class ToyTests
     {
         var treat = new Toy(ToyKind.Treat, 500, 0, 3);
         for (int i = 0; i < 200; i++) treat.Tick(Left, Right, Floor);
-        Assert.True(treat.OnFloor(Floor));
+        Assert.Equal(Floor - treat.Radius, treat.Y);
         Assert.Equal(0f, treat.VX);
         Assert.Equal(Floor - treat.Radius, treat.Y);
     }
@@ -473,11 +495,61 @@ public class ToyTests
         var near = new Toy(ToyKind.Ball, 100, 0, 0);
         Toy.All.Add(far);
         Toy.All.Add(near);
-        Assert.Same(near, Toy.Nearest(200));
+        Assert.Same(near, Toy.Nearest(200, 0));
         near.Alive = false;
-        Assert.Same(far, Toy.Nearest(200));
+        Assert.Same(far, Toy.Nearest(200, 0));
         Toy.All.Clear();
-        Assert.Null(Toy.Nearest(200));
+        Assert.Null(Toy.Nearest(200, 0));
+    }
+
+    [Fact]
+    public void NearestIgnoresToysOnAScreenAboveOrBelow()
+    {
+        Toy.All.Clear();
+        var above = new Toy(ToyKind.Treat, 100, 100, 0);    // a screen stacked above the dog (floor 1080)
+        var below = new Toy(ToyKind.Treat, 100, 1900, 0);   // a screen stacked below it
+        var beside = new Toy(ToyKind.Treat, 900, 880, 0);   // a screen beside it with a higher floor
+        Toy.All.AddRange(new[] { above, below, beside });
+        Assert.Same(beside, Toy.Nearest(100, 1080));
+        Toy.All.Clear();
+    }
+}
+
+public class ScreenSpanTests
+{
+    static System.Drawing.Rectangle R(int x, int y, int w, int h) => new System.Drawing.Rectangle(x, y, w, h);
+
+    [Fact]
+    public void ScreensSideBySideShareTheirWalls()
+    {
+        var screens = new[] { R(0, 0, 1920, 1040), R(1920, 0, 1280, 1000), R(3200, 0, 1920, 1040) };
+        Brain.Span(screens, 0, out int left, out int right);
+        Assert.Equal((0, 5120), (left, right));
+        Brain.Span(screens, 2, out left, out right);
+        Assert.Equal((0, 5120), (left, right));
+    }
+
+    [Fact]
+    public void ScreenAboveOrFarAwayDoesNotCount()
+    {
+        var screens = new[] { R(0, 1080, 1920, 1040), R(1000, 0, 1920, 1000), R(5000, 1080, 800, 600) };
+        Brain.Span(screens, 0, out int left, out int right);
+        Assert.Equal((0, 1920), (left, right)); // the one above only overlaps in x; the other has a gap
+    }
+
+    [Fact]
+    public void ScreensWithDifferentFloorsStillConnect()
+    {
+        var screens = new[] { R(-1920, 2, 1920, 1032), R(0, 0, 1536, 816) }; // a monitor beside a smaller laptop screen
+        Brain.Span(screens, 0, out int left, out int right);
+        Assert.Equal((-1920, 1536), (left, right));
+    }
+
+    [Fact]
+    public void OneScreenKeepsItsOwnWalls()
+    {
+        Brain.Span(new[] { R(100, 0, 800, 600) }, 0, out int left, out int right);
+        Assert.Equal((100, 900), (left, right));
     }
 }
 

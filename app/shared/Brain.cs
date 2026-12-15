@@ -1,4 +1,5 @@
 using System;
+using System.Drawing;
 
 // Behavior of one dog, with no UI, shared by the Windows and the Mac/Linux apps.
 // All coordinates are screen units chosen by the caller; x/y is the top-left corner of the dog's window.
@@ -89,6 +90,27 @@ class Brain
             // click: show name and heart
             NameTicks = 90;
             SetState(State.Love, 60);
+        }
+    }
+
+    // walls of the screen number `current`, moved outward over every screen next to it, so pets can walk across.
+    // "Next to it" = touches it sideways and overlaps it vertically (a screen only higher up or lower down does not count).
+    // shortcut: the floor stays the one of the screen under the pet, so it steps up or down when two screens have different bottoms;
+    // a chain of three screens only works if each one overlaps the first vertically.
+    public static void Span(Rectangle[] areas, int current, out int left, out int right)
+    {
+        int top = areas[current].Top, bottom = areas[current].Bottom;
+        left = areas[current].Left;
+        right = areas[current].Right;
+        for (bool grew = true; grew; )
+        {
+            grew = false;
+            foreach (var a in areas)
+            {
+                if (a.Top >= bottom || a.Bottom <= top) continue;
+                if (a.Left < left && a.Right >= left) { left = a.Left; grew = true; }
+                if (a.Right > right && a.Left <= right) { right = a.Right; grew = true; }
+            }
         }
     }
 

@@ -39,7 +39,6 @@ static class PetStore
     {
         var lines = new List<string>();
         foreach (var d in Dog.All) lines.Add(PetFile.Line(d.PetName, d.Breed, d.CoatId, d.HatId));
-        Directory.CreateDirectory(PetFile.Folder);
-        File.WriteAllLines(PetFile.FilePath, lines.ToArray());
+        PetFile.Save(lines);
     }
 }

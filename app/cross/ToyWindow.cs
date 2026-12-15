@@ -48,8 +48,8 @@ class ToyWindow : Window
     public void Tick()
     {
         double s = DesktopScaling;
-        var screen = Screens.ScreenFromPoint(new PixelPoint((int)(toy.X * s), (int)(toy.Y * s))) ?? Screens.Primary ?? Screens.All.FirstOrDefault();
-        if (screen != null && toy.Alive) toy.Tick((int)(screen.WorkingArea.X / s), (int)(screen.WorkingArea.Right / s), (int)(screen.WorkingArea.Bottom / s));
+        int left, right, bottom;
+        if (toy.Alive && Desk.Area(Screens, new PixelPoint((int)(toy.X * s), (int)(toy.Y * s)), s, out left, out right, out bottom)) toy.Tick(left, right, bottom);
         if (!toy.Alive)
         {
             All.Remove(this);

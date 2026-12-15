@@ -3,6 +3,25 @@ using System.Drawing;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
+// the floor and the walls for something at a point: its screen, widened over the screens next to it
+static class Desk
+{
+    public static void Area(Point p, out int left, out int right, out int bottom)
+    {
+        var screens = Screen.AllScreens;
+        var areas = new Rectangle[screens.Length];
+        var here = Screen.FromPoint(p);
+        int current = 0;
+        for (int i = 0; i < screens.Length; i++)
+        {
+            areas[i] = screens[i].WorkingArea;
+            if (screens[i].Equals(here)) current = i;
+        }
+        Brain.Span(areas, current, out left, out right);
+        bottom = areas[current].Bottom;
+    }
+}
+
 // per-pixel transparent windows: what a dog or a toy needs to show a bitmap
 static class Layered
 {
