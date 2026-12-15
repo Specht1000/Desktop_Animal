@@ -9,6 +9,7 @@ class Coat
     public float H, S, L = -1;          // fur: target hue, saturation and lightness (L < 0 = as drawn)
     public float WhiteS, WhiteL = -1;   // white areas (WhiteL < 0 = untouched)
     public float DarkH, DarkS, DarkL = -1; // only for the dachshund's dark body
+    public float Saddle = 1;            // multiplies the grey back of the yorkshire
 
     public Coat(string id, string pt, string en)
     {
@@ -77,6 +78,12 @@ class Breed
             new Coat("black", "Preto", "Black") { H = 25, S = 0.07f, L = 0.19f },
             new Coat("blue", "Azul (cinza)", "Blue (grey)") { H = 30, S = 0.04f, L = 0.45f },
             new Coat("chocolate", "Chocolate", "Chocolate") { H = 20, S = 0.42f, L = 0.33f },
+        } } },
+        { "yorkshire", new Breed { Pt = "Yorkshire", En = "Yorkshire Terrier", Fur = 0.58f, Coats = new[] {
+            new Coat("blue_tan", "Azul e castanho", "Blue & tan"),
+            new Coat("black_tan", "Preto e castanho", "Black & tan") { Saddle = 0.5f },
+            new Coat("blue_gold", "Azul e dourado", "Blue & gold") { H = 40, S = 0.72f, L = 0.69f },
+            new Coat("black_gold", "Preto e dourado", "Black & gold") { H = 40, S = 0.72f, L = 0.69f, Saddle = 0.5f },
         } } },
         { "dachshund", new Breed { Pt = "Salsicha", En = "Dachshund", Fur = 0.48f, Dark = 0.33f, Coats = new[] {
             new Coat("chocolate_tan", "Chocolate e canela", "Chocolate & tan"),

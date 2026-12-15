@@ -72,6 +72,9 @@ static class Sprites
         var c = Color.FromArgb(argb);
         if (c.A == 0) return argb;
         float h = c.GetHue(), s = c.GetSaturation(), v = c.GetBrightness();
+        if (coat.Saddle != 1 && s < 0.22f && v < 0.65f)
+            return Color.FromArgb(c.A, (int)(c.R * coat.Saddle), (int)(c.G * coat.Saddle), (int)(c.B * coat.Saddle)).ToArgb();
+
         float tone = breed.GrayFur ? 1 - Ramp(s, 0.22f, 0.38f) : Ramp(h, 7, 14) * (1 - Ramp(h, 48, 56)) * Ramp(s, 0.08f, 0.2f);
         float weight = tone * Ramp(v, 0.07f, 0.14f);
         if (weight <= 0) return argb;

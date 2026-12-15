@@ -24,6 +24,7 @@ Double-click the tray icon (next to the clock), or right-click it and select **C
 | Corgi | Red & white, Fawn & white, Sable, Black & white |
 | Siberian Husky | Black & white, Grey & white, Red & white, Brown & white, White |
 | French Bulldog | Fawn, Cream, Black, Blue (grey), Chocolate |
+| Yorkshire Terrier | Blue & tan, Black & tan, Blue & gold, Black & gold |
 | Dachshund | Chocolate & tan, Black & tan, Red, Cream |
 
 Type the pet's name (up to 12 characters) and click **Put on desktop**. You can add several. Each one can be renamed or removed from the list.

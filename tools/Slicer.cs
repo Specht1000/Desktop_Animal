@@ -38,9 +38,24 @@ static class Slicer
         Slice("husky", shared, new[] { 0, 2, 0 }, new[] { 51, 52, 51, 52, 51, 52, 51, 52 }, new[] { 53, 54, 55, 56, 57 });
         Slice("frenchbulldog", shared, new[] { 0, 0, 0 }, new[] { 51, 52, 51, 52, 51, 52, 51, 52 }, new[] { 53, 54, 55, 56, 57 });
         Slice("dachshund", shared, new[] { 0, 2, 0 }, new[] { 51, 52, 51, 52, 51, 52, 51, 52 }, new[] { 54, 55, 56, 57 });
+
+        // this sheet has one pose per column (0-1 stride, 2-3 lying, 4 hop, 6-7 standing) and no sitting or wink
+        var yorkshire = new Dictionary<string, int[]>
+        {
+            { "idle", new[] { 6, 6, 16, 16 } },
+            { "walk", new[] { 0, 10, 20, 30, 40, 50 } },
+            { "run", new[] { 1, 4, 11, 14, 31, 41 } },
+            { "sit", new[] { 7 } },
+            { "sleep", new[] { 2, 12, 22, 32, 3, 13 } },
+            { "jump", new[] { 4, 44, 54, 44, 6 } },
+            { "fall", new[] { 44, 54 } },
+            { "land", new[] { 2, 6 } },
+            { "drag", new[] { 44, 54 } },
+        };
+        Slice("yorkshire", yorkshire, new[] { 6, 6, 6 }, new[] { 44, 6, 54, 6, 44, 6, 54, 6 }, new[] { 2, 3, 13, 6 }, 1.2f); // bigger frame = smaller dog on screen
     }
 
-    static void Slice(string breed, Dictionary<string, int[]> shared, int[] blink, int[] love, int[] stretch)
+    static void Slice(string breed, Dictionary<string, int[]> shared, int[] blink, int[] love, int[] stretch, float room = 1)
     {
         foreach (var old in Directory.GetFiles("res", breed + "_*.png")) File.Delete(old);
         int w, h;
@@ -62,6 +77,7 @@ static class Slicer
                     frameW = Math.Max(frameW, Math.Max(2 * half + 4, (height * 132 + 103) / 104));
                 }
             }
+        frameW = (int)(frameW * room);
         int frameH = frameW * 104 / 132;
 
         foreach (var a in anims)
